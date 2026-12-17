@@ -1,0 +1,71 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("Pelikirja mobile portrait smoke test", () => {
+  test("navigates from theme list, steps through all phases cleanly, and has zero NaN or overlap", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") errors.push(msg.text());
+    });
+    page.on("pageerror", (err) => {
+      errors.push(String(err));
+    });
+
+    await page.goto("./");
+    await expect(page.getByTestId("home-view")).toBeVisible();
+    await expect(page.getByTestId("tactic-card-front-two-press")).toBeVisible();
+
+    await page.getByTestId("tactic-card-front-two-press").click();
+    await expect(page.getByTestId("tactic-player-view")).toBeVisible();
+    await expect(page.getByTestId("phase-counter")).toHaveText("1 / 3");
+
+    const checkLayoutAndSvg = async () => {
+      const svg = page.getByTestId("pitch-svg");
+      const callout = page.getByTestId("callout-band");
+      await expect(svg).toBeVisible();
+      await expect(callout).toBeVisible();
+
+      const svgBox = await svg.boundingBox();
+      const calloutBox = await callout.boundingBox();
+      expect(svgBox).not.toBeNull();
+      expect(calloutBox).not.toBeNull();
+      expect(svgBox!.height).toBeGreaterThanOrEqual(200);
+      expect(svgBox!.y + svgBox!.height).toBeLessThanOrEqual(calloutBox!.y + 1);
+
+      const hasNaN = await svg.evaluate((el) => {
+        const nodes = el.querySelectorAll("[transform], line, path, circle");
+        for (const node of nodes) {
+          for (const attr of ["transform", "x1", "y1", "x2", "y2", "cx", "cy", "d"]) {
+            const val = node.getAttribute(attr);
+            if (val && val.includes("NaN")) return true;
+          }
+        }
+        return false;
+      });
+      expect(hasNaN).toBe(false);
+    };
+
+    await checkLayoutAndSvg();
+
+    await page.getByTestId("btn-next").click();
+    await expect(page.getByTestId("phase-counter")).toHaveText("2 / 3");
+    await checkLayoutAndSvg();
+
+    await page.getByTestId("btn-next").click();
+    await expect(page.getByTestId("phase-counter")).toHaveText("3 / 3");
+    await checkLayoutAndSvg();
+
+    expect(errors).toEqual([]);
+  });
+
+  test("supports direct hash deep links and falls back to home on unknown tactic ID", async ({
+    page,
+  }) => {
+    await page.goto("./#/tactic/front-two-press");
+    await expect(page.getByTestId("tactic-player-view")).toBeVisible();
+
+    await page.goto("./#/tactic/does-not-exist");
+    await expect(page.getByTestId("home-view")).toBeVisible();
+  });
+});
