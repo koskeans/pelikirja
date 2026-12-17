@@ -1,55 +1,55 @@
 # AGENTS.md — Pelikirja
 
-Ohjeet tekoälyagenteille ja kehittäjille `pelikirja`-repositorion jatkokehitykseen.
+Instructions for AI agents and developers working on the `pelikirja` repository.
 
-## Projektin yleiskuva
+## Project Overview
 
-* **Tarkoitus:** Julkinen, pystynäytölle optimoitu mobiili pelikirja 15-vuotiaille jalkapalloilijoille. Julkaistaan staattisena sivustona GitHub Pagesiin polkuun `/pelikirja/`.
-* **Pino:** Vite + SolidJS + TypeScript + inline-SVG. Ei taustapalvelinta, ei kirjautumista, ei analytiikkaa, ei Service Workeria (v1).
-* **Arkkitehtuuridokumentti:** Katso tarkat perustelut ja sopimukset tiedostosta `docs/designs/playbook.md`.
+* **Purpose:** A public, portrait-first mobile football playbook for 15-year-old players. Published as a static site to GitHub Pages at `/pelikirja/`.
+* **Stack:** Vite + SolidJS + TypeScript + inline SVG. No backend, no authentication, no analytics, no Service Worker (v1).
+* **Architecture Document:** See `docs/designs/playbook.md` for detailed rationale and contracts.
 
-## Kriittiset säännöt agenteille
+## Critical Rules for Agents
 
-1. **Pienet ja tiheät commitit (rollback-turva):**
-   * Tee aina pieni, looginen commit jokaisen valmistuneen muutoksen, uuden taktiikan tai vaiheen jälkeen.
-   * Pidä työtila puhtaana ja älä niputa toisiinsa liittymättömiä muutoksia samaan commitiin, jotta yksittäinen muutos on helppo perua (`git revert`).
-   * Aja tarkistukset ennen jokaista committia (`npm run typecheck && npm test`).
+1. **Small, frequent commits (rollback safety):**
+   * Always make a small, logical commit after each completed change, new tactic, or phase.
+   * Keep the working tree clean and do not bundle unrelated changes into the same commit so any individual change can be easily reverted (`git revert`).
+   * Run checks before every commit (`npm run typecheck && npm test`).
 
-2. **Alaikäisten tietosuoja julkisessa repositoriossa (ehdoton):**
-   * Repositorio ja GitHub Pages -sivusto ovat julkisia.
-   * **Älä koskaan** kirjoita pelaajien oikeita nimiä, henkilökohtaisten pelinumeroiden yhdistämistä nimiin tai tarkkoja ottelu-/harjoitusaikatauluja koodiin, taktiikkadataan tai commit-viesteihin.
-   * `PlayerEntity.label` saa sisältää vain perinteiset pelipaikkanumerot `"1"`–`"11"` (`/^(?:[1-9]|1[01])$/`).
+2. **Minor privacy in a public repository (strict):**
+   * Both the repository and the GitHub Pages site are public.
+   * **Never** write players' real names, mappings of personal jersey numbers to names, or exact match/training schedules in code, tactic data, or commit messages.
+   * `PlayerEntity.label` must only contain traditional position numbers `"1"`–`"11"` (`/^(?:[1-9]|1[01])$/`).
 
-3. **Ei salaisuuksia repositorioon (ehdoton):**
-   * **Älä koskaan** commitoi mitään salaisuuksia (API-avaimia, tokeneita, salasanoja, yksityisiä avaimia, `.env`-tiedostoja tms.) missään vaiheessa — älä koodiin, konfiguraatioihin, testeihin tai commit-viesteihin.
-   * Tarkista muutetut tiedostot ennen jokaista committia, ettei niihin ole jäänyt salaisuuksia.
+3. **No secrets in the repository (strict):**
+   * **Never** commit any secrets (API keys, tokens, passwords, private keys, `.env` files, etc.) at any point — not in code, configuration, tests, or commit messages.
+   * Review modified files before every commit to ensure no secrets are left behind.
 
-4. **Ei `zod`-kirjastoa selainpakettiin:**
-   * `zod` on `devDependencies`-riippuvuus. Käytä `src/schema/tactic.ts`-tiedostosta selainkoodissa **vain `import type` -tuonteja**.
-   * Pidä tuotantopaketti (`dist/`) pienenä (kovaraja `< 2 Mt`, ei video- tai raskaita bittikarttatiedostoja).
+4. **No `zod` in the browser bundle:**
+   * `zod` is a `devDependencies` package. In browser code, use **only `import type`** imports from `src/schema/tactic.ts`.
+   * Keep the production bundle (`dist/`) small (hard limit `< 2 MB`, no video or heavy bitmap assets).
 
-5. **Yhtenäinen metrikoordinaatisto (`68 m × 105 m`):**
-   * `x ∈ [0, 68]` (vasemmalta oikealle), `y ∈ [0, 105]` (ylhäältä alas). Oma joukkue hyökkää aina ylöspäin kohti `y = 0`.
-   * Kenttätilat (`full`, `half` + `halfSide: "attack" | "defend"`, `plain` + valinnainen `cameraBox`) ovat pelkkiä kamerarajauksia (`getPitchViewBox`).
-   * `stateAt.ts` ja `geometry.ts` ovat puhtaita funktioita ilman DOM-riippuvuuksia (pidä haarakattavuus ≥ 85 %).
+5. **Unified metric coordinate system (`68 m × 105 m`):**
+   * `x ∈ [0, 68]` (left to right), `y ∈ [0, 105]` (top to bottom). The home team always attacks upward toward `y = 0`.
+   * Pitch modes (`full`, `half` + `halfSide: "attack" | "defend"`, `plain` + optional `cameraBox`) are pure camera crops (`getPitchViewBox`).
+   * `stateAt.ts` and `geometry.ts` are pure functions with zero DOM dependencies (keep branch coverage ≥ 85%).
 
-6. **SolidJS-reaktiivisuus ja GitHub Pages -alipolku:**
-   * Älä pura komponenttien propseja (`const { foo } = props` rikkoo reaktiivisuuden).
-   * `PitchCanvas.tsx` iteroi staattisen `props.tactic.players`-listan ja lukee sijainnit reaktiivisesti `props.frame().players[player.id]`-kautta.
-   * `vite.config.ts` käyttää `base: "/pelikirja/"` ja `router.ts` käyttää hash-reititystä (`#/`, `#/tactic/<id>`).
+6. **SolidJS reactivity and GitHub Pages subpath:**
+   * Do not destructure component props (`const { foo } = props` breaks reactivity).
+   * `PitchCanvas.tsx` iterates over the static `props.tactic.players` array and reads positions reactively via `props.frame().players[player.id]`.
+   * `vite.config.ts` uses `base: "/pelikirja/"` and `router.ts` uses hash routing (`#/`, `#/tactic/<id>`).
 
-## Uuden taktiikan lisääminen
+## Adding a New Tactic
 
-1. Luo `src/data/tactics/<id>.ts` käyttäen `createFormation`-apufunktiota (`src/data/formations.ts`) ja `import type { Tactic } from "../../schema/tactic"`.
-   * Käytä pelaajatunnisteita `home-1`..`home-11` ja `away-1`..`away-11`.
-   * Pidä vaiheen `title` ≤ 50 merkkiä ja `instruction` ≤ 160 merkkiä (kiinteäkorkuinen `CalloutBand`).
-   * Varmista, että fokuspelaajat, pallo ja merkinnät (`marking`, `gap`, `runArrow`) pysyvät aktiivisen `viewBox`-rajauksen sisällä.
-2. Rekisteröi taktiikka tiedostoon `src/data/tactics/index.ts`.
-3. Lisää taktiikan `id` aktiiviseen teemaan tiedostossa `src/data/themes.ts`.
-4. Aja tarkistukset ja tee oma commit taktiikalle:
+1. Create `src/data/tactics/<id>.ts` using the `createFormation` helper (`src/data/formations.ts`) and `import type { Tactic } from "../../schema/tactic"`.
+   * Use player IDs `home-1`..`home-11` and `away-1`..`away-11`.
+   * Keep phase `title` ≤ 50 characters and `instruction` ≤ 160 characters (fixed-height `CalloutBand`).
+   * Ensure focus players, the ball, and annotations (`marking`, `gap`, `runArrow`) stay within the active `viewBox`.
+2. Register the tactic in `src/data/tactics/index.ts`.
+3. Add the tactic `id` to an active theme in `src/data/themes.ts`.
+4. Run checks and make a dedicated commit for the tactic:
 
 ```zsh
-# macOS: nosta avointen tiedostojen raja tarvittaessa
+# macOS: raise the open file descriptor limit if needed
 ulimit -n 10240
 
 npm run typecheck
@@ -58,8 +58,8 @@ npm run build
 npm run test:e2e
 ```
 
-## Julkaisu ja palautus
+## Deployment and Rollback
 
-* Push `main`-haaraan ajaa `.github/workflows/deploy.yml`-työnkulun ja julkaisee `dist/`-kansion GitHub Pagesiin.
-* Virheellinen muutos perutaan komennolla `git revert <commit>` ja puskemalla `main`-haaraan (HTTP-välimuisti päivittyy ~10 minuutissa).
-* Jos julkiseen historiaan päätyy vahingossa henkilötietoja tai salaisuuksia, mitätöi vuotaneet salaisuudet välittömästi ja puhdista historia `git filter-repo`-työkalulla.
+* Pushing to `main` runs `.github/workflows/deploy.yml` and publishes `dist/` to GitHub Pages.
+* Roll back a faulty change with `git revert <commit>` and push to `main` (HTTP cache updates in ~10 minutes).
+* If personal data or secrets accidentally enter public history, immediately revoke any leaked secrets and rewrite history with `git filter-repo`.
