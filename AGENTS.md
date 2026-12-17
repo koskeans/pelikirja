@@ -6,7 +6,7 @@ Ohjeet tekoälyagenteille ja kehittäjille `pelikirja`-repositorion jatkokehityk
 
 * **Tarkoitus:** Julkinen, pystynäytölle optimoitu mobiili pelikirja 15-vuotiaille jalkapalloilijoille. Julkaistaan staattisena sivustona GitHub Pagesiin polkuun `/pelikirja/`.
 * **Pino:** Vite + SolidJS + TypeScript + inline-SVG. Ei taustapalvelinta, ei kirjautumista, ei analytiikkaa, ei Service Workeria (v1).
-* **Arkkitehtuuridokumentti:** Katso tarkat perustelut ja sopimukset tiedostosta `docs/designs/pelikirja.md`.
+* **Arkkitehtuuridokumentti:** Katso tarkat perustelut ja sopimukset tiedostosta `docs/designs/playbook.md`.
 
 ## Kriittiset säännöt agenteille
 
