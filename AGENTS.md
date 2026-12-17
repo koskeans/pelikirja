@@ -20,16 +20,20 @@ Ohjeet tekoälyagenteille ja kehittäjille `pelikirja`-repositorion jatkokehityk
    * **Älä koskaan** kirjoita pelaajien oikeita nimiä, henkilökohtaisten pelinumeroiden yhdistämistä nimiin tai tarkkoja ottelu-/harjoitusaikatauluja koodiin, taktiikkadataan tai commit-viesteihin.
    * `PlayerEntity.label` saa sisältää vain perinteiset pelipaikkanumerot `"1"`–`"11"` (`/^(?:[1-9]|1[01])$/`).
 
-3. **Ei `zod`-kirjastoa selainpakettiin:**
+3. **Ei salaisuuksia repositorioon (ehdoton):**
+   * **Älä koskaan** commitoi mitään salaisuuksia (API-avaimia, tokeneita, salasanoja, yksityisiä avaimia, `.env`-tiedostoja tms.) missään vaiheessa — älä koodiin, konfiguraatioihin, testeihin tai commit-viesteihin.
+   * Tarkista muutetut tiedostot ennen jokaista committia, ettei niihin ole jäänyt salaisuuksia.
+
+4. **Ei `zod`-kirjastoa selainpakettiin:**
    * `zod` on `devDependencies`-riippuvuus. Käytä `src/schema/tactic.ts`-tiedostosta selainkoodissa **vain `import type` -tuonteja**.
    * Pidä tuotantopaketti (`dist/`) pienenä (kovaraja `< 2 Mt`, ei video- tai raskaita bittikarttatiedostoja).
 
-4. **Yhtenäinen metrikoordinaatisto (`68 m × 105 m`):**
+5. **Yhtenäinen metrikoordinaatisto (`68 m × 105 m`):**
    * `x ∈ [0, 68]` (vasemmalta oikealle), `y ∈ [0, 105]` (ylhäältä alas). Oma joukkue hyökkää aina ylöspäin kohti `y = 0`.
    * Kenttätilat (`full`, `half` + `halfSide: "attack" | "defend"`, `plain` + valinnainen `cameraBox`) ovat pelkkiä kamerarajauksia (`getPitchViewBox`).
    * `stateAt.ts` ja `geometry.ts` ovat puhtaita funktioita ilman DOM-riippuvuuksia (pidä haarakattavuus ≥ 85 %).
 
-5. **SolidJS-reaktiivisuus ja GitHub Pages -alipolku:**
+6. **SolidJS-reaktiivisuus ja GitHub Pages -alipolku:**
    * Älä pura komponenttien propseja (`const { foo } = props` rikkoo reaktiivisuuden).
    * `PitchCanvas.tsx` iteroi staattisen `props.tactic.players`-listan ja lukee sijainnit reaktiivisesti `props.frame().players[player.id]`-kautta.
    * `vite.config.ts` käyttää `base: "/pelikirja/"` ja `router.ts` käyttää hash-reititystä (`#/`, `#/tactic/<id>`).
@@ -58,4 +62,4 @@ npm run test:e2e
 
 * Push `main`-haaraan ajaa `.github/workflows/deploy.yml`-työnkulun ja julkaisee `dist/`-kansion GitHub Pagesiin.
 * Virheellinen muutos perutaan komennolla `git revert <commit>` ja puskemalla `main`-haaraan (HTTP-välimuisti päivittyy ~10 minuutissa).
-* Jos julkiseen historiaan päätyy vahingossa henkilötietoja, puhdista historia `git filter-repo`-työkalulla.
+* Jos julkiseen historiaan päätyy vahingossa henkilötietoja tai salaisuuksia, mitätöi vuotaneet salaisuudet välittömästi ja puhdista historia `git filter-repo`-työkalulla.
