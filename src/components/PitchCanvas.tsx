@@ -251,12 +251,7 @@ export function PitchCanvas(props: PitchCanvasProps) {
                 const homeRole = props.tactic.homeRole ?? "attack";
                 return isHome ? homeRole === "defend" : homeRole === "attack";
               };
-              const fillColor = isHome ? "#1d4ed8" : "#dc2626";
-              const armColor = isFocus
-                ? isHome
-                  ? "#C6F135"
-                  : "#fda4af"
-                : "rgba(248, 250, 252, 0.88)";
+              const fillColor = isHome ? "#2563eb" : "#dc2626";
 
               return (
                 <g
@@ -264,19 +259,11 @@ export function PitchCanvas(props: PitchCanvasProps) {
                   transform={`translate(${pos().x}, ${pos().y})`}
                   opacity={isFocus ? 1 : 0.45}
                 >
-                  <Show when={isFocus}>
-                    <circle
-                      r="3.4"
-                      fill="none"
-                      stroke={isHome ? "#C6F135" : "#fb7185"}
-                      stroke-width="0.32"
-                      stroke-dasharray="1.1 0.8"
-                      opacity="0.82"
-                    />
-                  </Show>
-
                   {/* Body + curved arms rotated to player's body orientation (0 deg = up/-y) */}
-                  <g transform={`rotate(${pos().facing})`}>
+                  <g
+                    transform={`rotate(${pos().facing})`}
+                    filter="url(#token-shadow)"
+                  >
                     <Show
                       when={isDefending()}
                       fallback={
@@ -285,17 +272,11 @@ export function PitchCanvas(props: PitchCanvasProps) {
                           <path
                             d="M -2.75 -0.7 C -2.85 1.8, -1.6 2.65, 0 2.65 C 1.6 2.65, 2.85 1.8, 2.75 -0.7"
                             fill="none"
-                            stroke={armColor}
-                            stroke-width="0.52"
+                            stroke={fillColor}
+                            stroke-width="0.62"
                             stroke-linecap="round"
                           />
-                          <circle
-                            r="2.05"
-                            fill={fillColor}
-                            stroke="#f8fafc"
-                            stroke-width="0.34"
-                            filter="url(#token-shadow)"
-                          />
+                          <circle r="2.05" fill={fillColor} />
                         </>
                       }
                     >
@@ -303,17 +284,16 @@ export function PitchCanvas(props: PitchCanvasProps) {
                       <path
                         d="M -2.95 -0.35 C -2.95 1.45, -1.75 2.15, 0 2.15 C 1.75 2.15, 2.95 1.45, 2.95 -0.35"
                         fill="none"
-                        stroke={armColor}
-                        stroke-width="0.52"
+                        stroke={fillColor}
+                        stroke-width="0.62"
                         stroke-linecap="round"
                       />
                       <path
                         d="M 0 -2.85 L 2.25 1.5 L -2.25 1.5 Z"
                         fill={fillColor}
-                        stroke="#f8fafc"
-                        stroke-width="0.34"
+                        stroke={fillColor}
+                        stroke-width="0.35"
                         stroke-linejoin="round"
-                        filter="url(#token-shadow)"
                       />
                     </Show>
                   </g>
