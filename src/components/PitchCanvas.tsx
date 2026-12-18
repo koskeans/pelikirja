@@ -169,9 +169,9 @@ export function PitchCanvas(props: PitchCanvasProps) {
                     y1={ann.from.y}
                     x2={ann.to.x}
                     y2={ann.to.y}
-                    stroke="#f97316"
-                    stroke-width="0.45"
-                    stroke-dasharray="0.9 0.9"
+                    stroke="rgba(255, 255, 255, 0.36)"
+                    stroke-width="0.22"
+                    stroke-dasharray="0.7 0.9"
                     stroke-linecap="round"
                   />
                 </Show>
