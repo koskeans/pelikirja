@@ -5,20 +5,21 @@ const homePlayers = createFormation("home-3-2-3-2", {
   exclude: ["home-1"],
   overrides: {
     // Crisp 3-2-3-2 horizontal lines compact inside the 3 middle channels (x in [18..50])
+    // All defending players face the ball in every phase
     // Front 2 (y = 17)
-    "home-10": { start: { x: 27, y: 17 }, focus: true, facing: { playerId: "away-4" } },
-    "home-9": { start: { x: 41, y: 17 }, focus: true, facing: { playerId: "away-5" } },
+    "home-10": { start: { x: 27, y: 17 }, focus: true, facing: "ball" },
+    "home-9": { start: { x: 41, y: 17 }, focus: true, facing: "ball" },
     // Upper 3 (y = 27)
-    "home-11": { start: { x: 18, y: 27 }, focus: true, facing: { playerId: "away-2" } },
-    "home-8": { start: { x: 34, y: 27 }, focus: true, facing: { playerId: "away-6" } },
-    "home-7": { start: { x: 50, y: 27 }, focus: true, facing: { playerId: "away-3" } },
+    "home-11": { start: { x: 18, y: 27 }, focus: true, facing: "ball" },
+    "home-8": { start: { x: 34, y: 27 }, focus: true, facing: "ball" },
+    "home-7": { start: { x: 50, y: 27 }, focus: true, facing: "ball" },
     // Double pivot 2 (y = 37)
-    "home-6": { start: { x: 26, y: 37 }, focus: true, facing: { playerId: "away-10" } },
-    "home-4": { start: { x: 42, y: 37 }, focus: true, facing: { playerId: "away-8" } },
-    // Back 3 (y = 48)
-    "home-3": { start: { x: 19, y: 48 }, focus: true, facing: { playerId: "away-7" } },
-    "home-5": { start: { x: 34, y: 48 }, focus: true, facing: { playerId: "away-9" } },
-    "home-2": { start: { x: 49, y: 48 }, focus: true, facing: { playerId: "away-11" } },
+    "home-6": { start: { x: 26, y: 37 }, focus: true, facing: "ball" },
+    "home-4": { start: { x: 42, y: 37 }, focus: true, facing: "ball" },
+    // Back 3 (center CB #5 goal-side below away striker #9)
+    "home-3": { start: { x: 19, y: 48 }, focus: true, facing: "ball" },
+    "home-5": { start: { x: 34, y: 52 }, focus: true, facing: "ball" },
+    "home-2": { start: { x: 49, y: 48 }, focus: true, facing: "ball" },
   },
 });
 
@@ -34,7 +35,7 @@ const awayPlayers = createFormation("away-4-2-3-1", {
     "away-7": { start: { x: 8, y: 39 }, focus: true },
     "away-10": { focus: true },
     "away-11": { start: { x: 60, y: 39 }, focus: true },
-    "away-9": { focus: true },
+    "away-9": { start: { x: 34, y: 46 }, focus: true },
   },
 });
 
@@ -68,8 +69,8 @@ export const goalKickPress3232: Tactic = {
       autoAdvanceDelayMs: 2600,
       moves: {
         "away-4": { to: { x: 21, y: 15 }, facing: { playerId: "away-2" } },
-        "home-10": { to: { x: 26, y: 17 }, facing: { playerId: "away-4" } },
-        "home-9": { to: { x: 39, y: 17 }, facing: { playerId: "away-5" } },
+        "home-10": { to: { x: 26, y: 17 }, facing: "ball" },
+        "home-9": { to: { x: 39, y: 17 }, facing: "ball" },
       },
       ball: {
         type: "inFlight",
@@ -90,17 +91,17 @@ export const goalKickPress3232: Tactic = {
         "home-10": {
           to: { x: 22.5, y: 16 },
           via: { x: 26, y: 14 },
-          facing: { playerId: "away-4" },
+          facing: "ball",
         },
-        "home-9": { to: { x: 36, y: 16.5 }, facing: { playerId: "away-5" } },
-        "home-11": { to: { x: 14, y: 25 }, facing: { playerId: "away-2" } },
-        "home-8": { to: { x: 28, y: 27 }, facing: { playerId: "away-6" } },
-        "home-7": { to: { x: 44, y: 27 }, facing: { playerId: "away-3" } },
-        "home-6": { to: { x: 24, y: 37 }, facing: { playerId: "away-10" } },
-        "home-4": { to: { x: 38, y: 37 }, facing: { playerId: "away-8" } },
-        "home-3": { to: { x: 16, y: 46 }, facing: { playerId: "away-7" } },
-        "home-5": { to: { x: 30, y: 48 }, facing: { playerId: "away-9" } },
-        "home-2": { to: { x: 44, y: 48 }, facing: { playerId: "away-11" } },
+        "home-9": { to: { x: 36, y: 16.5 }, facing: "ball" },
+        "home-11": { to: { x: 14, y: 25 }, facing: "ball" },
+        "home-8": { to: { x: 28, y: 27 }, facing: "ball" },
+        "home-7": { to: { x: 44, y: 27 }, facing: "ball" },
+        "home-6": { to: { x: 24, y: 37 }, facing: "ball" },
+        "home-4": { to: { x: 38, y: 37 }, facing: "ball" },
+        "home-3": { to: { x: 16, y: 46 }, facing: "ball" },
+        "home-5": { to: { x: 30, y: 51 }, facing: "ball" },
+        "home-2": { to: { x: 44, y: 48 }, facing: "ball" },
       },
       ball: {
         type: "attached",
@@ -126,16 +127,16 @@ export const goalKickPress3232: Tactic = {
       autoAdvanceDelayMs: 3000,
       moves: {
         "away-2": { to: { x: 6, y: 23 }, facing: 155 },
-        "home-11": { to: { x: 9, y: 25 }, facing: { playerId: "away-2" } },
-        "home-10": { to: { x: 18, y: 18 }, facing: { playerId: "away-2" } },
-        "home-9": { to: { x: 32, y: 18 }, facing: { playerId: "away-5" } },
-        "home-8": { to: { x: 24, y: 27 }, facing: { playerId: "away-6" } },
-        "home-7": { to: { x: 39, y: 27 }, facing: { playerId: "away-3" } },
-        "home-6": { to: { x: 21, y: 37 }, facing: { playerId: "away-10" } },
-        "home-4": { to: { x: 35, y: 37 }, facing: { playerId: "away-8" } },
-        "home-3": { to: { x: 13, y: 46 }, facing: { playerId: "away-7" } },
-        "home-5": { to: { x: 27, y: 48 }, facing: { playerId: "away-9" } },
-        "home-2": { to: { x: 40, y: 48 }, facing: { playerId: "away-11" } },
+        "home-11": { to: { x: 9, y: 25 }, facing: "ball" },
+        "home-10": { to: { x: 18, y: 18 }, facing: "ball" },
+        "home-9": { to: { x: 32, y: 18 }, facing: "ball" },
+        "home-8": { to: { x: 24, y: 27 }, facing: "ball" },
+        "home-7": { to: { x: 39, y: 27 }, facing: "ball" },
+        "home-6": { to: { x: 21, y: 37 }, facing: "ball" },
+        "home-4": { to: { x: 35, y: 37 }, facing: "ball" },
+        "home-3": { to: { x: 13, y: 46 }, facing: "ball" },
+        "home-5": { to: { x: 28, y: 51 }, facing: "ball" },
+        "home-2": { to: { x: 40, y: 48 }, facing: "ball" },
       },
       ball: {
         type: "inFlight",
