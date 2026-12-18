@@ -270,7 +270,7 @@ export function PitchCanvas(props: PitchCanvasProps) {
                         <>
                           {/* Attacking team: curved arms flush against circle, curving toward facing */}
                           <path
-                            d="M -2.2 -0.55 C -2.25 1.05, -1.2 1.72, 0 1.72 C 1.2 1.72, 2.25 1.05, 2.2 -0.55"
+                            d="M -2.75 -0.45 C -2.75 1.15, -1.45 1.72, 0 1.72 C 1.45 1.72, 2.75 1.15, 2.75 -0.45"
                             fill="none"
                             stroke={fillColor}
                             stroke-width="0.58"
@@ -282,7 +282,7 @@ export function PitchCanvas(props: PitchCanvasProps) {
                     >
                       {/* Defending team: curved arms flush at triangle base curving toward facing + triangle pointing to facing */}
                       <path
-                        d="M -2.35 -0.25 C -2.35 0.95, -1.55 1.28, 0 1.28 C 1.55 1.28, 2.35 0.95, 2.35 -0.25"
+                        d="M -2.85 -0.2 C -2.8 1.0, -1.7 1.28, 0 1.28 C 1.7 1.28, 2.8 1.0, 2.85 -0.2"
                         fill="none"
                         stroke={fillColor}
                         stroke-width="0.58"
