@@ -72,11 +72,11 @@ export function PitchCanvas(props: PitchCanvasProps) {
             viewBox="0 0 10 10"
             refX="7.5"
             refY="5"
-            markerWidth="4.2"
-            markerHeight="4.2"
+            markerWidth="6"
+            markerHeight="6"
             orient="auto-start-reverse"
           >
-            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#38bdf8" />
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0a0b0d" />
           </marker>
           <filter
             id="token-shadow"
@@ -228,9 +228,9 @@ export function PitchCanvas(props: PitchCanvasProps) {
                       ann as Extract<ResolvedAnnotation, { type: "runArrow" }>
                     )}
                     fill="none"
-                    stroke="#38bdf8"
-                    stroke-width="0.6"
-                    stroke-dasharray="1.8 1.1"
+                    stroke="#0a0b0d"
+                    stroke-width="0.22"
+                    stroke-dasharray="1.6 1.0"
                     stroke-linecap="round"
                     marker-end="url(#run-arrowhead)"
                   />
