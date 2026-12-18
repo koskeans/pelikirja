@@ -256,7 +256,7 @@ export function PitchCanvas(props: PitchCanvasProps) {
               return (
                 <g
                   data-testid={`player-${player.id}`}
-                  transform={`translate(${pos().x}, ${pos().y})`}
+                  transform={`translate(${pos().x}, ${pos().y}) scale(0.7)`}
                   opacity={isFocus ? 1 : 0.45}
                 >
                   {/* Body + curved arms rotated to player's body orientation (0 deg = up/-y) */}
@@ -321,13 +321,13 @@ export function PitchCanvas(props: PitchCanvasProps) {
           transform={`translate(${props.frame().ball.x}, ${props.frame().ball.y})`}
         >
           <circle
-            r="1.05"
+            r="0.85"
             fill="#ffffff"
             stroke="#0a0b0d"
-            stroke-width="0.32"
+            stroke-width="0.28"
             filter="url(#token-shadow)"
           />
-          <circle r="0.32" fill="#0a0b0d" />
+          <circle r="0.26" fill="#0a0b0d" />
         </g>
 
         {/* Dev-only metric coordinate helper */}
