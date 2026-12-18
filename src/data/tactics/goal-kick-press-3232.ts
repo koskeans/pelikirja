@@ -4,17 +4,21 @@ import { createFormation } from "../formations";
 const homePlayers = createFormation("home-3-2-3-2", {
   exclude: ["home-1"],
   overrides: {
-    // Compact inside the 3 middle vertical channels (x in [14..54], half-spaces)
-    "home-10": { start: { x: 28, y: 17 }, focus: true, facing: { playerId: "away-4" } },
-    "home-9": { start: { x: 40, y: 17 }, focus: true, facing: { playerId: "away-5" } },
+    // Crisp 3-2-3-2 horizontal lines compact inside the 3 middle channels (x in [18..50])
+    // Front 2 (y = 17)
+    "home-10": { start: { x: 27, y: 17 }, focus: true, facing: { playerId: "away-4" } },
+    "home-9": { start: { x: 41, y: 17 }, focus: true, facing: { playerId: "away-5" } },
+    // Upper 3 (y = 27)
     "home-11": { start: { x: 18, y: 27 }, focus: true, facing: { playerId: "away-2" } },
-    "home-8": { start: { x: 29, y: 30 }, focus: true, facing: { playerId: "away-6" } },
+    "home-8": { start: { x: 34, y: 27 }, focus: true, facing: { playerId: "away-6" } },
     "home-7": { start: { x: 50, y: 27 }, focus: true, facing: { playerId: "away-3" } },
-    "home-6": { start: { x: 33, y: 40 }, focus: true, facing: { playerId: "away-10" } },
-    "home-4": { start: { x: 41, y: 31 }, focus: true, facing: { playerId: "away-8" } },
-    "home-3": { start: { x: 20, y: 44 }, focus: true, facing: { playerId: "away-7" } },
-    "home-5": { start: { x: 34, y: 51 }, focus: true, facing: { playerId: "away-9" } },
-    "home-2": { start: { x: 48, y: 44 }, focus: true, facing: { playerId: "away-11" } },
+    // Double pivot 2 (y = 37)
+    "home-6": { start: { x: 26, y: 37 }, focus: true, facing: { playerId: "away-10" } },
+    "home-4": { start: { x: 42, y: 37 }, focus: true, facing: { playerId: "away-8" } },
+    // Back 3 (y = 48)
+    "home-3": { start: { x: 19, y: 48 }, focus: true, facing: { playerId: "away-7" } },
+    "home-5": { start: { x: 34, y: 48 }, focus: true, facing: { playerId: "away-9" } },
+    "home-2": { start: { x: 49, y: 48 }, focus: true, facing: { playerId: "away-11" } },
   },
 });
 
@@ -89,13 +93,14 @@ export const goalKickPress3232: Tactic = {
           facing: { playerId: "away-4" },
         },
         "home-9": { to: { x: 36, y: 16.5 }, facing: { playerId: "away-5" } },
-        "home-11": { to: { x: 14, y: 24 }, facing: { playerId: "away-2" } },
-        "home-8": { to: { x: 25, y: 29.5 }, facing: { playerId: "away-6" } },
-        "home-4": { to: { x: 38, y: 31 }, facing: { playerId: "away-8" } },
-        "home-6": { to: { x: 31, y: 39.5 }, facing: { playerId: "away-10" } },
-        "home-7": { to: { x: 45, y: 26 }, facing: { playerId: "away-3" } },
-        "home-3": { to: { x: 16, y: 42 }, facing: { playerId: "away-7" } },
-        "home-2": { to: { x: 42, y: 43 }, facing: { playerId: "away-11" } },
+        "home-11": { to: { x: 14, y: 25 }, facing: { playerId: "away-2" } },
+        "home-8": { to: { x: 28, y: 27 }, facing: { playerId: "away-6" } },
+        "home-7": { to: { x: 44, y: 27 }, facing: { playerId: "away-3" } },
+        "home-6": { to: { x: 24, y: 37 }, facing: { playerId: "away-10" } },
+        "home-4": { to: { x: 38, y: 37 }, facing: { playerId: "away-8" } },
+        "home-3": { to: { x: 16, y: 46 }, facing: { playerId: "away-7" } },
+        "home-5": { to: { x: 30, y: 48 }, facing: { playerId: "away-9" } },
+        "home-2": { to: { x: 44, y: 48 }, facing: { playerId: "away-11" } },
       },
       ball: {
         type: "attached",
@@ -122,15 +127,15 @@ export const goalKickPress3232: Tactic = {
       moves: {
         "away-2": { to: { x: 6, y: 23 }, facing: 155 },
         "home-11": { to: { x: 9, y: 25 }, facing: { playerId: "away-2" } },
-        "home-10": { to: { x: 18, y: 18.5 }, facing: { playerId: "away-2" } },
-        "home-8": { to: { x: 22, y: 28 }, facing: { playerId: "away-6" } },
-        "home-3": { to: { x: 12, y: 40.5 }, facing: { playerId: "away-7" } },
-        "home-6": { to: { x: 28, y: 39 }, facing: { playerId: "away-10" } },
-        "home-5": { to: { x: 30, y: 50 }, facing: { playerId: "away-9" } },
-        "home-9": { to: { x: 32, y: 19 }, facing: { playerId: "away-5" } },
-        "home-4": { to: { x: 34, y: 30.5 }, facing: { playerId: "away-8" } },
+        "home-10": { to: { x: 18, y: 18 }, facing: { playerId: "away-2" } },
+        "home-9": { to: { x: 32, y: 18 }, facing: { playerId: "away-5" } },
+        "home-8": { to: { x: 24, y: 27 }, facing: { playerId: "away-6" } },
         "home-7": { to: { x: 39, y: 27 }, facing: { playerId: "away-3" } },
-        "home-2": { to: { x: 38, y: 43 }, facing: { playerId: "away-11" } },
+        "home-6": { to: { x: 21, y: 37 }, facing: { playerId: "away-10" } },
+        "home-4": { to: { x: 35, y: 37 }, facing: { playerId: "away-8" } },
+        "home-3": { to: { x: 13, y: 46 }, facing: { playerId: "away-7" } },
+        "home-5": { to: { x: 27, y: 48 }, facing: { playerId: "away-9" } },
+        "home-2": { to: { x: 40, y: 48 }, facing: { playerId: "away-11" } },
       },
       ball: {
         type: "inFlight",
