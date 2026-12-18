@@ -25,10 +25,10 @@ const homePlayers = createFormation("home-3-2-3-2", {
 
 const awayPlayers = createFormation("away-4-2-3-1", {
   overrides: {
-    "away-1": { focus: true },
+    "away-1": { start: { x: 34, y: 5 }, focus: true },
     "away-2": { start: { x: 6, y: 21 }, focus: true },
-    "away-4": { focus: true },
-    "away-5": { focus: true },
+    "away-4": { start: { x: 22, y: 7 }, focus: true },
+    "away-5": { start: { x: 46, y: 7 }, focus: true },
     "away-3": { start: { x: 62, y: 21 }, focus: true },
     "away-6": { focus: true },
     "away-8": { focus: true },
@@ -68,7 +68,7 @@ export const goalKickPress3232: Tactic = {
       durationMs: 1600,
       autoAdvanceDelayMs: 2600,
       moves: {
-        "away-4": { to: { x: 21, y: 15 }, facing: { playerId: "away-2" } },
+        "away-4": { to: { x: 20, y: 9.5 }, facing: { playerId: "away-2" } },
         "home-10": { to: { x: 26, y: 17 }, facing: "ball" },
         "home-9": { to: { x: 39, y: 17 }, facing: "ball" },
       },
@@ -87,10 +87,10 @@ export const goalKickPress3232: Tactic = {
       durationMs: 1900,
       autoAdvanceDelayMs: 2800,
       moves: {
-        "away-4": { to: { x: 19, y: 16 }, facing: { playerId: "away-2" } },
+        "away-4": { to: { x: 18, y: 12.5 }, facing: { playerId: "away-2" } },
         "home-10": {
-          to: { x: 22.5, y: 16 },
-          via: { x: 26, y: 14 },
+          to: { x: 21.5, y: 13 },
+          via: { x: 25, y: 12.5 },
           facing: "ball",
         },
         "home-9": { to: { x: 36, y: 16.5 }, facing: "ball" },
@@ -112,8 +112,8 @@ export const goalKickPress3232: Tactic = {
         {
           type: "runArrow",
           from: { playerId: "home-10" },
-          to: { x: 22.5, y: 16 },
-          via: { x: 26, y: 14 },
+          to: { x: 21.5, y: 13 },
+          via: { x: 25, y: 12.5 },
         },
         ...ALL_MARKINGS,
       ],
@@ -128,7 +128,7 @@ export const goalKickPress3232: Tactic = {
       moves: {
         "away-2": { to: { x: 6, y: 23 }, facing: 155 },
         "home-11": { to: { x: 9, y: 25 }, facing: "ball" },
-        "home-10": { to: { x: 18, y: 18 }, facing: "ball" },
+        "home-10": { to: { x: 17.5, y: 15.5 }, facing: "ball" },
         "home-9": { to: { x: 32, y: 18 }, facing: "ball" },
         "home-8": { to: { x: 24, y: 27 }, facing: "ball" },
         "home-7": { to: { x: 39, y: 27 }, facing: "ball" },
