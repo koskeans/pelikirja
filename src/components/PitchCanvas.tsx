@@ -268,31 +268,31 @@ export function PitchCanvas(props: PitchCanvasProps) {
                       when={isDefending()}
                       fallback={
                         <>
-                          {/* Attacking team: curved arms cradling back/bottom of circle, curving toward facing */}
+                          {/* Attacking team: curved arms flush against circle, curving toward facing */}
                           <path
-                            d="M -2.75 -0.7 C -2.85 1.8, -1.6 2.65, 0 2.65 C 1.6 2.65, 2.85 1.8, 2.75 -0.7"
+                            d="M -2.2 -0.55 C -2.25 1.05, -1.2 1.72, 0 1.72 C 1.2 1.72, 2.25 1.05, 2.2 -0.55"
                             fill="none"
                             stroke={fillColor}
-                            stroke-width="0.62"
+                            stroke-width="0.58"
                             stroke-linecap="round"
                           />
-                          <circle r="2.05" fill={fillColor} />
+                          <circle r="1.75" fill={fillColor} />
                         </>
                       }
                     >
-                      {/* Defending team: curved arms at triangle base curving toward facing + triangle pointing to facing */}
+                      {/* Defending team: curved arms flush at triangle base curving toward facing + triangle pointing to facing */}
                       <path
-                        d="M -2.95 -0.35 C -2.95 1.45, -1.75 2.15, 0 2.15 C 1.75 2.15, 2.95 1.45, 2.95 -0.35"
+                        d="M -2.35 -0.25 C -2.35 0.95, -1.55 1.28, 0 1.28 C 1.55 1.28, 2.35 0.95, 2.35 -0.25"
                         fill="none"
                         stroke={fillColor}
-                        stroke-width="0.62"
+                        stroke-width="0.58"
                         stroke-linecap="round"
                       />
                       <path
-                        d="M 0 -2.85 L 2.25 1.5 L -2.25 1.5 Z"
+                        d="M 0 -2.4 L 1.9 1.25 L -1.9 1.25 Z"
                         fill={fillColor}
                         stroke={fillColor}
-                        stroke-width="0.35"
+                        stroke-width="0.32"
                         stroke-linejoin="round"
                       />
                     </Show>
@@ -300,10 +300,10 @@ export function PitchCanvas(props: PitchCanvasProps) {
 
                   {/* Upright positional number (never rotated) */}
                   <text
-                    y="0.7"
+                    y="0.6"
                     text-anchor="middle"
                     fill="#ffffff"
-                    font-size="1.95"
+                    font-size="1.7"
                     font-weight="700"
                   >
                     {player.label}
