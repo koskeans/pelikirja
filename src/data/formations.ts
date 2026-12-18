@@ -1,6 +1,10 @@
 import type { PlayerEntity } from "../schema/tactic";
 
-export type FormationPresetId = "home-4-4-2" | "away-4-4-2";
+export type FormationPresetId =
+  | "home-4-4-2"
+  | "away-4-4-2"
+  | "home-3-2-3-2"
+  | "away-4-2-3-1";
 
 export interface FormationOptions {
   overrides?: Record<string, Partial<Omit<PlayerEntity, "id" | "team">>>;
@@ -36,9 +40,39 @@ const AWAY_4_4_2: readonly PlayerEntity[] = [
   { id: "away-11", team: "away", label: "11", start: { x: 56, y: 46 } },
 ];
 
+const HOME_3_2_3_2: readonly PlayerEntity[] = [
+  { id: "home-1", team: "home", label: "1", start: { x: 34, y: 98 } },
+  { id: "home-3", team: "home", label: "3", start: { x: 14, y: 46 } },
+  { id: "home-5", team: "home", label: "5", start: { x: 34, y: 52 } },
+  { id: "home-2", team: "home", label: "2", start: { x: 54, y: 46 } },
+  { id: "home-6", team: "home", label: "6", start: { x: 30, y: 40 } },
+  { id: "home-4", team: "home", label: "4", start: { x: 43, y: 34 } },
+  { id: "home-11", team: "home", label: "11", start: { x: 12, y: 27 } },
+  { id: "home-8", team: "home", label: "8", start: { x: 27, y: 31 } },
+  { id: "home-7", team: "home", label: "7", start: { x: 56, y: 27 } },
+  { id: "home-10", team: "home", label: "10", start: { x: 27, y: 17 } },
+  { id: "home-9", team: "home", label: "9", start: { x: 41, y: 17 } },
+];
+
+const AWAY_4_2_3_1: readonly PlayerEntity[] = [
+  { id: "away-1", team: "away", label: "1", start: { x: 34, y: 5.5 } },
+  { id: "away-2", team: "away", label: "2", start: { x: 8, y: 21 } },
+  { id: "away-4", team: "away", label: "4", start: { x: 23, y: 14 } },
+  { id: "away-5", team: "away", label: "5", start: { x: 45, y: 14 } },
+  { id: "away-3", team: "away", label: "3", start: { x: 60, y: 21 } },
+  { id: "away-6", team: "away", label: "6", start: { x: 26, y: 28 } },
+  { id: "away-8", team: "away", label: "8", start: { x: 42, y: 28 } },
+  { id: "away-7", team: "away", label: "7", start: { x: 11, y: 39 } },
+  { id: "away-10", team: "away", label: "10", start: { x: 34, y: 38 } },
+  { id: "away-11", team: "away", label: "11", start: { x: 57, y: 39 } },
+  { id: "away-9", team: "away", label: "9", start: { x: 34, y: 49 } },
+];
+
 const PRESETS: Record<FormationPresetId, readonly PlayerEntity[]> = {
   "home-4-4-2": HOME_4_4_2,
   "away-4-4-2": AWAY_4_4_2,
+  "home-3-2-3-2": HOME_3_2_3_2,
+  "away-4-2-3-1": AWAY_4_2_3_1,
 };
 
 export function createFormation(
