@@ -78,6 +78,21 @@ export function PitchCanvas(props: PitchCanvasProps) {
           >
             <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#38bdf8" />
           </marker>
+          <filter
+            id="token-shadow"
+            x="-35%"
+            y="-35%"
+            width="170%"
+            height="170%"
+          >
+            <feDropShadow
+              dx="0"
+              dy="0.45"
+              stdDeviation="0.55"
+              flood-color="#050806"
+              flood-opacity="0.55"
+            />
+          </filter>
         </defs>
 
         {/* Pitch turf background */}
@@ -86,7 +101,7 @@ export function PitchCanvas(props: PitchCanvasProps) {
           y={paddedBox().y}
           width={paddedBox().width}
           height={paddedBox().height}
-          fill="#15803d"
+          fill="#0F3D22"
         />
         <For each={stripes}>
           {(i) => (
@@ -95,7 +110,7 @@ export function PitchCanvas(props: PitchCanvasProps) {
               y={i * (PITCH_HEIGHT / stripes.length)}
               width={PITCH_WIDTH}
               height={PITCH_HEIGHT / stripes.length}
-              fill={i % 2 === 0 ? "#15803d" : "#166534"}
+              fill={i % 2 === 0 ? "#165B33" : "#134F2C"}
             />
           )}
         </For>
@@ -187,15 +202,15 @@ export function PitchCanvas(props: PitchCanvasProps) {
                             width="13.6"
                             height="3.4"
                             rx="1.2"
-                            fill="rgba(15, 23, 42, 0.85)"
-                            stroke="#facc15"
-                            stroke-width="0.25"
+                            fill="rgba(10, 11, 13, 0.88)"
+                            stroke="#C6F135"
+                            stroke-width="0.28"
                           />
                           <text
                             x={midX}
                             y={midY + 0.55}
                             text-anchor="middle"
-                            fill="#fef08a"
+                            fill="#C6F135"
                             font-size="2.0"
                             font-weight="700"
                           >
@@ -240,18 +255,19 @@ export function PitchCanvas(props: PitchCanvasProps) {
                 >
                   <Show when={isFocus}>
                     <circle
-                      r="2.8"
+                      r="2.95"
                       fill="none"
-                      stroke={isHome ? "#fde047" : "#fca5a5"}
-                      stroke-width="0.35"
-                      opacity="0.85"
+                      stroke={isHome ? "#C6F135" : "#fb7185"}
+                      stroke-width="0.38"
+                      opacity="0.92"
                     />
                   </Show>
                   <circle
                     r="2.15"
-                    fill={isHome ? "#2563eb" : "#dc2626"}
-                    stroke="#ffffff"
-                    stroke-width="0.35"
+                    fill={isHome ? "#1d4ed8" : "#dc2626"}
+                    stroke="#f8fafc"
+                    stroke-width="0.36"
+                    filter="url(#token-shadow)"
                   />
                   <text
                     y="0.72"
@@ -277,10 +293,11 @@ export function PitchCanvas(props: PitchCanvasProps) {
           <circle
             r="1.05"
             fill="#ffffff"
-            stroke="#0f172a"
+            stroke="#0a0b0d"
             stroke-width="0.32"
+            filter="url(#token-shadow)"
           />
-          <circle r="0.32" fill="#0f172a" />
+          <circle r="0.32" fill="#0a0b0d" />
         </g>
 
         {/* Dev-only metric coordinate helper */}

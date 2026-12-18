@@ -14,6 +14,7 @@ export interface PlaybackController {
   speed: () => PlaybackSpeed;
   nextPhase: () => void;
   prevPhase: () => void;
+  goToPhase: (index: number) => void;
   togglePlay: () => void;
   toggleAutoAdvance: () => void;
   toggleSpeed: () => void;
@@ -124,6 +125,15 @@ export function createPlaybackController(tactic: Tactic): PlaybackController {
     }
   };
 
+  const goToPhase = (index: number) => {
+    cancelAutoTimer();
+    cancelRaf();
+    setIsPlaying(false);
+    const clamped = Math.max(0, Math.min(tactic.phases.length - 1, index));
+    setPhaseIndex(clamped);
+    setProgress(0);
+  };
+
   const togglePlay = () => {
     if (isPlaying()) {
       pausePlayback();
@@ -168,6 +178,7 @@ export function createPlaybackController(tactic: Tactic): PlaybackController {
     speed,
     nextPhase,
     prevPhase,
+    goToPhase,
     togglePlay,
     toggleAutoAdvance,
     toggleSpeed,
