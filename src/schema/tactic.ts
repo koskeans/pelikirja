@@ -38,6 +38,18 @@ export const CameraBoxSchema = z
 export const PitchModeSchema = z.enum(["full", "half", "plain"]);
 export const HalfSideSchema = z.enum(["attack", "defend"]);
 export const TeamSchema = z.enum(["home", "away"]);
+export const TeamRoleSchema = z.enum(["attack", "defend"]);
+
+const PlayerRefSchema = z.object({
+  playerId: z.string().min(1),
+});
+
+export const FacingSpecSchema = z.union([
+  z.number().min(-360).max(360),
+  z.literal("ball"),
+  PlayerRefSchema,
+  PointSchema,
+]);
 
 export const PlayerEntitySchema = z.object({
   id: z.string().min(1),
@@ -50,15 +62,13 @@ export const PlayerEntitySchema = z.object({
     ),
   start: PointSchema,
   focus: z.boolean().optional(),
+  facing: FacingSpecSchema.optional(),
 });
 
 export const MoveSpecSchema = z.object({
   to: PointSchema,
   via: PointSchema.optional(),
-});
-
-const PlayerRefSchema = z.object({
-  playerId: z.string().min(1),
+  facing: FacingSpecSchema.optional(),
 });
 
 const PointOrPlayerRefSchema = z.union([PointSchema, PlayerRefSchema]);
@@ -109,6 +119,7 @@ export const PhaseSchema = z.object({
   durationMs: z.number().int().positive().optional(),
   autoAdvanceDelayMs: z.number().int().nonnegative().optional(),
   moves: z.record(z.string(), MoveSpecSchema),
+  facings: z.record(z.string(), FacingSpecSchema).optional(),
   ball: BallSpecSchema,
   annotations: z.array(AnnotationSpecSchema).optional(),
 });
@@ -119,6 +130,7 @@ export const TacticSchema = z
     title: z.string().min(1).max(50),
     pitchMode: PitchModeSchema,
     halfSide: HalfSideSchema.optional(),
+    homeRole: TeamRoleSchema.optional(),
     cameraBox: CameraBoxSchema.optional(),
     players: z.array(PlayerEntitySchema).min(1),
     phases: z.array(PhaseSchema).min(1),
@@ -162,15 +174,26 @@ export const TacticSchema = z
       }
     };
 
+    const checkFacingRef = (
+      facing: FacingSpec | undefined,
+      path: (string | number)[]
+    ) => {
+      if (facing && typeof facing === "object" && "playerId" in facing) {
+        checkPlayerRef(facing.playerId, path);
+      }
+    };
+
     tactic.players.forEach((p, idx) => {
       if (p.focus) {
         checkInViewBox(p.start, ["players", idx, "start"], `Focus player "${p.id}" start`);
       }
+      checkFacingRef(p.facing, ["players", idx, "facing"]);
     });
 
     tactic.phases.forEach((phase, pIdx) => {
       for (const [playerId, move] of Object.entries(phase.moves)) {
         checkPlayerRef(playerId, ["phases", pIdx, "moves", playerId]);
+        checkFacingRef(move.facing, ["phases", pIdx, "moves", playerId, "facing"]);
         const entity = playerMap.get(playerId);
         if (entity?.focus) {
           checkInViewBox(
@@ -185,6 +208,13 @@ export const TacticSchema = z
               `Focus player "${playerId}" move.via`
             );
           }
+        }
+      }
+
+      if (phase.facings) {
+        for (const [playerId, facing] of Object.entries(phase.facings)) {
+          checkPlayerRef(playerId, ["phases", pIdx, "facings", playerId]);
+          checkFacingRef(facing, ["phases", pIdx, "facings", playerId]);
         }
       }
 
@@ -277,6 +307,8 @@ export const ThemePlaylistSchema = z.object({
   tacticIds: z.array(z.string().min(1)).min(1),
 });
 
+export type TeamRole = z.infer<typeof TeamRoleSchema>;
+export type FacingSpec = z.infer<typeof FacingSpecSchema>;
 export type PlayerEntity = z.infer<typeof PlayerEntitySchema>;
 export type MoveSpec = z.infer<typeof MoveSpecSchema>;
 export type BallSpec = z.infer<typeof BallSpecSchema>;

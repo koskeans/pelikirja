@@ -247,6 +247,17 @@ export function PitchCanvas(props: PitchCanvasProps) {
               const pos = () => props.frame().players[player.id];
               const isHome = player.team === "home";
               const isFocus = Boolean(player.focus);
+              const isDefending = () => {
+                const homeRole = props.tactic.homeRole ?? "attack";
+                return isHome ? homeRole === "defend" : homeRole === "attack";
+              };
+              const fillColor = isHome ? "#1d4ed8" : "#dc2626";
+              const armColor = isFocus
+                ? isHome
+                  ? "#C6F135"
+                  : "#fda4af"
+                : "rgba(248, 250, 252, 0.88)";
+
               return (
                 <g
                   data-testid={`player-${player.id}`}
@@ -255,25 +266,64 @@ export function PitchCanvas(props: PitchCanvasProps) {
                 >
                   <Show when={isFocus}>
                     <circle
-                      r="2.95"
+                      r="3.4"
                       fill="none"
                       stroke={isHome ? "#C6F135" : "#fb7185"}
-                      stroke-width="0.38"
-                      opacity="0.92"
+                      stroke-width="0.32"
+                      stroke-dasharray="1.1 0.8"
+                      opacity="0.82"
                     />
                   </Show>
-                  <circle
-                    r="2.15"
-                    fill={isHome ? "#1d4ed8" : "#dc2626"}
-                    stroke="#f8fafc"
-                    stroke-width="0.36"
-                    filter="url(#token-shadow)"
-                  />
+
+                  {/* Body + curved arms rotated to player's body orientation (0 deg = up/-y) */}
+                  <g transform={`rotate(${pos().facing})`}>
+                    <Show
+                      when={isDefending()}
+                      fallback={
+                        <>
+                          {/* Attacking team: curved arms cradling back/bottom of circle, curving toward facing */}
+                          <path
+                            d="M -2.75 -0.7 C -2.85 1.8, -1.6 2.65, 0 2.65 C 1.6 2.65, 2.85 1.8, 2.75 -0.7"
+                            fill="none"
+                            stroke={armColor}
+                            stroke-width="0.52"
+                            stroke-linecap="round"
+                          />
+                          <circle
+                            r="2.05"
+                            fill={fillColor}
+                            stroke="#f8fafc"
+                            stroke-width="0.34"
+                            filter="url(#token-shadow)"
+                          />
+                        </>
+                      }
+                    >
+                      {/* Defending team: curved arms at triangle base curving toward facing + triangle pointing to facing */}
+                      <path
+                        d="M -2.95 -0.35 C -2.95 1.45, -1.75 2.15, 0 2.15 C 1.75 2.15, 2.95 1.45, 2.95 -0.35"
+                        fill="none"
+                        stroke={armColor}
+                        stroke-width="0.52"
+                        stroke-linecap="round"
+                      />
+                      <path
+                        d="M 0 -2.85 L 2.25 1.5 L -2.25 1.5 Z"
+                        fill={fillColor}
+                        stroke="#f8fafc"
+                        stroke-width="0.34"
+                        stroke-linejoin="round"
+                        filter="url(#token-shadow)"
+                      />
+                    </Show>
+                  </g>
+
+                  {/* Upright positional number (never rotated) */}
                   <text
-                    y="0.72"
+                    y="0.7"
                     text-anchor="middle"
                     fill="#ffffff"
-                    font-size="2.15"
+                    font-size="1.95"
                     font-weight="700"
                   >
                     {player.label}

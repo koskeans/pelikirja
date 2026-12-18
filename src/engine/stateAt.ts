@@ -1,12 +1,15 @@
 import type {
   AnnotationSpec,
   BallSpec,
+  FacingSpec,
   Point,
   Tactic,
 } from "../schema/tactic";
 import {
+  angleBetween,
   clamp,
   easeInOutQuad,
+  lerpAngle,
   lerpPoint,
   quadraticBezier,
 } from "./geometry";
@@ -19,6 +22,7 @@ export interface ResolvedPlayer {
   team: "home" | "away";
   label: string;
   focus: boolean;
+  facing: number;
 }
 
 export type ResolvedAnnotation =
@@ -47,11 +51,11 @@ function resolveBall(
   ball: BallSpec,
   startPositions: Record<string, Point>,
   endPositions: Record<string, Point>,
-  livePlayers: Record<string, ResolvedPlayer>,
+  livePositions: Record<string, Point>,
   eased: number
 ): Point {
   if (ball.type === "attached") {
-    const carrier = livePlayers[ball.playerId];
+    const carrier = livePositions[ball.playerId];
     const offset = ball.offset ?? DEFAULT_BALL_OFFSET;
     return {
       x: carrier.x + offset.x,
@@ -66,6 +70,33 @@ function resolveBall(
   return ball.via
     ? quadraticBezier(from, ball.via, to, eased)
     : lerpPoint(from, to, eased);
+}
+
+function resolveFacingSpec(
+  spec: FacingSpec | undefined,
+  from: Point,
+  positions: Record<string, Point>,
+  ball: Point,
+  fallback: number
+): number {
+  if (spec === undefined) {
+    const dx = ball.x - from.x;
+    const dy = ball.y - from.y;
+    if (dx * dx + dy * dy > 0.25) {
+      return angleBetween(from, ball);
+    }
+    return fallback;
+  }
+  if (typeof spec === "number") {
+    return ((spec % 360) + 360) % 360;
+  }
+  if (spec === "ball") {
+    return angleBetween(from, ball);
+  }
+  if ("playerId" in spec) {
+    return angleBetween(from, positions[spec.playerId]);
+  }
+  return angleBetween(from, spec);
 }
 
 function resolveAnnotations(
@@ -124,20 +155,30 @@ export function stateAt(
   const eased = easeInOutQuad(clampedProgress);
 
   const startPositions: Record<string, Point> = {};
+  const startFacings: Record<string, FacingSpec | undefined> = {};
   for (const player of tactic.players) {
     startPositions[player.id] = { x: player.start.x, y: player.start.y };
+    startFacings[player.id] = player.facing;
   }
 
   for (let i = 0; i < clampedPhaseIndex; i++) {
     const prevPhase = tactic.phases[i];
     for (const [playerId, move] of Object.entries(prevPhase.moves)) {
       startPositions[playerId] = { x: move.to.x, y: move.to.y };
+      if (move.facing !== undefined) {
+        startFacings[playerId] = move.facing;
+      }
+    }
+    if (prevPhase.facings) {
+      for (const [playerId, facing] of Object.entries(prevPhase.facings)) {
+        startFacings[playerId] = facing;
+      }
     }
   }
 
   const activePhase = tactic.phases[clampedPhaseIndex];
   const endPositions: Record<string, Point> = {};
-  const players: Record<string, ResolvedPlayer> = {};
+  const livePositions: Record<string, Point> = {};
 
   for (const player of tactic.players) {
     const start = startPositions[player.id];
@@ -145,11 +186,74 @@ export function stateAt(
     const end = move ? move.to : start;
     endPositions[player.id] = { x: end.x, y: end.y };
 
-    const current = move
+    livePositions[player.id] = move
       ? move.via
         ? quadraticBezier(start, move.via, end, eased)
         : lerpPoint(start, end, eased)
       : start;
+  }
+
+  const startBall = resolveBall(
+    activePhase.ball,
+    startPositions,
+    endPositions,
+    startPositions,
+    0
+  );
+  const endBall = resolveBall(
+    activePhase.ball,
+    startPositions,
+    endPositions,
+    endPositions,
+    1
+  );
+  const ball = resolveBall(
+    activePhase.ball,
+    startPositions,
+    endPositions,
+    livePositions,
+    eased
+  );
+
+  const players: Record<string, ResolvedPlayer> = {};
+  for (const player of tactic.players) {
+    const start = startPositions[player.id];
+    const end = endPositions[player.id];
+    const current = livePositions[player.id];
+    const move = activePhase.moves[player.id];
+    const fallbackAngle = player.team === "home" ? 0 : 180;
+
+    const startDeg = resolveFacingSpec(
+      startFacings[player.id],
+      start,
+      startPositions,
+      startBall,
+      fallbackAngle
+    );
+
+    const explicitTargetFacing =
+      activePhase.facings?.[player.id] ?? move?.facing;
+
+    let endDeg: number;
+    if (explicitTargetFacing !== undefined) {
+      endDeg = resolveFacingSpec(
+        explicitTargetFacing,
+        end,
+        endPositions,
+        endBall,
+        fallbackAngle
+      );
+    } else if (move && (start.x !== end.x || start.y !== end.y)) {
+      endDeg = angleBetween(start, end);
+    } else {
+      endDeg = resolveFacingSpec(
+        startFacings[player.id],
+        end,
+        endPositions,
+        endBall,
+        fallbackAngle
+      );
+    }
 
     players[player.id] = {
       x: current.x,
@@ -157,16 +261,10 @@ export function stateAt(
       team: player.team,
       label: player.label,
       focus: Boolean(player.focus),
+      facing: lerpAngle(startDeg, endDeg, eased),
     };
   }
 
-  const ball = resolveBall(
-    activePhase.ball,
-    startPositions,
-    endPositions,
-    players,
-    eased
-  );
   const annotations = resolveAnnotations(
     activePhase.annotations,
     startPositions,

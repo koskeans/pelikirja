@@ -27,6 +27,7 @@ export const frontTwoPress: Tactic = {
   title: "Kahden hyökkääjän prässi",
   pitchMode: "half",
   halfSide: "attack",
+  homeRole: "defend",
   players: [...homePlayers, ...awayPlayers],
   phases: [
     {
@@ -63,11 +64,15 @@ export const frontTwoPress: Tactic = {
       durationMs: 1900,
       autoAdvanceDelayMs: 2800,
       moves: {
-        "away-4": { to: { x: 19, y: 21 } },
-        "home-10": { to: { x: 23, y: 23 }, via: { x: 28, y: 25 } },
-        "home-9": { to: { x: 34, y: 27 } },
-        "home-11": { to: { x: 13, y: 36 } },
-        "home-6": { to: { x: 28, y: 41 } },
+        "away-4": { to: { x: 19, y: 21 }, facing: { playerId: "away-2" } },
+        "home-10": {
+          to: { x: 23, y: 23 },
+          via: { x: 28, y: 25 },
+          facing: { playerId: "away-4" },
+        },
+        "home-9": { to: { x: 34, y: 27 }, facing: { playerId: "away-4" } },
+        "home-11": { to: { x: 13, y: 36 }, facing: { playerId: "away-2" } },
+        "home-6": { to: { x: 28, y: 41 }, facing: "ball" },
       },
       ball: {
         type: "attached",
@@ -101,11 +106,11 @@ export const frontTwoPress: Tactic = {
       durationMs: 1800,
       autoAdvanceDelayMs: 3000,
       moves: {
-        "away-2": { to: { x: 8, y: 28 } },
-        "home-11": { to: { x: 11, y: 30 } },
-        "home-10": { to: { x: 19, y: 24 } },
-        "home-9": { to: { x: 32, y: 31 } },
-        "home-6": { to: { x: 26, y: 38 } },
+        "away-2": { to: { x: 8, y: 28 }, facing: 155 },
+        "home-11": { to: { x: 11, y: 30 }, facing: { playerId: "away-2" } },
+        "home-10": { to: { x: 19, y: 24 }, facing: { playerId: "away-2" } },
+        "home-9": { to: { x: 32, y: 31 }, facing: { playerId: "away-2" } },
+        "home-6": { to: { x: 26, y: 38 }, facing: "ball" },
       },
       ball: {
         type: "inFlight",

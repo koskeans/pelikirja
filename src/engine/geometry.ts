@@ -73,3 +73,24 @@ export function isPointInBox(point: Point, box: CameraBox): boolean {
     point.y <= box.y + box.height
   );
 }
+
+/**
+ * Bearing angle in degrees [0, 360) from `from` toward `to`,
+ * where 0 = up (-y), 90 = right (+x), 180 = down (+y), 270 = left (-x).
+ */
+export function angleBetween(from: Point, to: Point): number {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  if (dx === 0 && dy === 0) return 0;
+  const deg = (Math.atan2(dx, -dy) * 180) / Math.PI;
+  return ((deg % 360) + 360) % 360;
+}
+
+/**
+ * Shortest-arc angular interpolation in degrees [0, 360).
+ */
+export function lerpAngle(fromDeg: number, toDeg: number, t: number): number {
+  const c = clamp(t, 0, 1);
+  const diff = ((((toDeg - fromDeg) % 360) + 540) % 360) - 180;
+  return (((fromDeg + diff * c) % 360) + 360) % 360;
+}
