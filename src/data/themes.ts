@@ -7,4 +7,10 @@ export const THEMES: readonly ThemePlaylist[] = [
     status: "active",
     tacticIds: ["front-two-press", "goal-kick-press-3232"],
   },
+  {
+    id: "build-up",
+    title: "Pelin avaaminen",
+    status: "active",
+    tacticIds: ["build-up-4v2-center"],
+  },
 ];

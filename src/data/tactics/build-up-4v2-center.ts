@@ -1,0 +1,189 @@
+import type { Tactic } from "../../schema/tactic";
+import { createFormation } from "../formations";
+
+const homePlayers = createFormation("home-4-2-3-1", {
+  overrides: {
+    "home-1": { start: { x: 34, y: 100.5 }, focus: true, facing: 0 },
+    "home-5": { start: { x: 6, y: 80 }, focus: true, facing: 35 },
+    "home-4": { start: { x: 27, y: 99.5 }, focus: true, facing: { playerId: "home-1" } },
+    "home-3": { start: { x: 44, y: 97 }, focus: true, facing: "ball" },
+    "home-2": { start: { x: 62, y: 80 }, focus: true, facing: 325 },
+    // 4v2: single pivot #6 between opponent's front two; #8 lifts into right half-space pocket
+    "home-6": { start: { x: 34, y: 84 }, focus: true, facing: 170 },
+    "home-8": { start: { x: 46, y: 67 }, focus: true, facing: 205 },
+    "home-11": { start: { x: 7, y: 61 }, focus: true, facing: 110 },
+    "home-10": { start: { x: 24, y: 66 }, focus: true, facing: 155 },
+    "home-7": { start: { x: 61, y: 61 }, focus: true, facing: 250 },
+    "home-9": { start: { x: 34, y: 53 }, focus: true, facing: 180 },
+  },
+});
+
+const awayPlayers = createFormation("away-4-4-2", {
+  exclude: ["away-1"],
+  overrides: {
+    // High 4-4-2 press in our defensive half
+    "away-9": { start: { x: 27, y: 86 }, focus: true, facing: "ball" },
+    "away-10": { start: { x: 41, y: 86 }, focus: true, facing: "ball" },
+    "away-7": { start: { x: 13, y: 74 }, focus: true, facing: "ball" },
+    "away-6": { start: { x: 28, y: 73 }, focus: true, facing: "ball" },
+    "away-8": { start: { x: 40, y: 73 }, focus: true, facing: "ball" },
+    "away-11": { start: { x: 55, y: 74 }, focus: true, facing: "ball" },
+    "away-2": { start: { x: 10, y: 56 }, focus: true, facing: "ball" },
+    "away-4": { start: { x: 26, y: 54 }, focus: true, facing: "ball" },
+    "away-5": { start: { x: 42, y: 54 }, focus: true, facing: "ball" },
+    "away-3": { start: { x: 58, y: 56 }, focus: true, facing: "ball" },
+  },
+});
+
+export const buildUp4v2Center: Tactic = {
+  id: "build-up-4v2-center",
+  title: "Avaus 4v2: 6-paikka ja seinä kolmannelle",
+  pitchMode: "half",
+  halfSide: "defend",
+  homeRole: "attack",
+  players: [...homePlayers, ...awayPlayers],
+  phases: [
+    {
+      id: "goal-kick-to-gk",
+      title: "1. Toppari 4 avaa 1:lle ja levittää",
+      instruction:
+        "Toppari 4 syöttää maalipotkun 1:lle ja topparit 4 ja 3 levittävät välikaistoille. Pohja 6 pysyy kärkien välissä luoden 4v2-ylivoiman.",
+      durationMs: 1700,
+      autoAdvanceDelayMs: 2600,
+      moves: {
+        "home-4": { to: { x: 17, y: 95 }, facing: "ball" },
+        "home-3": { to: { x: 51, y: 95 }, facing: "ball" },
+        "home-6": { to: { x: 34, y: 85.5 }, facing: 165 },
+        "away-9": { to: { x: 24, y: 87.5 }, facing: "ball" },
+        "away-10": { to: { x: 44, y: 87.5 }, facing: "ball" },
+      },
+      ball: {
+        type: "inFlight",
+        from: { playerId: "home-4" },
+        to: { playerId: "home-1" },
+      },
+      annotations: [
+        {
+          type: "gap",
+          playerAId: "away-9",
+          playerBId: "away-10",
+          label: "Väli auki",
+        },
+        {
+          type: "runArrow",
+          from: { playerId: "home-4" },
+          to: { x: 17, y: 95 },
+        },
+        {
+          type: "runArrow",
+          from: { playerId: "home-3" },
+          to: { x: 51, y: 95 },
+        },
+      ],
+    },
+    {
+      id: "pass-to-six",
+      title: "2. Syöttö kärkien väliin 6:lle",
+      instruction:
+        "Kärjet levittävät toppareihin, joten väli aukeaa. Maalivahti 1 pelaa kovaa 6:lle, ja toppari 3 nostaa pelattavaksi seinää varten.",
+      durationMs: 1700,
+      autoAdvanceDelayMs: 2600,
+      moves: {
+        "home-6": { to: { x: 34, y: 86.5 }, facing: 120 },
+        "home-3": { to: { x: 50, y: 88 }, facing: 335 },
+        "home-4": { to: { x: 18, y: 92 }, facing: 25 },
+        "home-2": { to: { x: 62, y: 74 }, facing: 320 },
+        "home-8": { to: { x: 46, y: 66 }, facing: 205 },
+        "away-8": { to: { x: 36, y: 82 }, facing: "ball" },
+        "away-10": { to: { x: 42, y: 88 }, facing: "ball" },
+        "away-9": { to: { x: 26, y: 88 }, facing: "ball" },
+      },
+      ball: {
+        type: "inFlight",
+        from: { playerId: "home-1" },
+        to: { playerId: "home-6" },
+      },
+      annotations: [
+        {
+          type: "runArrow",
+          from: { playerId: "home-3" },
+          to: { x: 50, y: 88 },
+        },
+        {
+          type: "marking",
+          fromPlayerId: "away-8",
+          toPlayerId: "home-6",
+        },
+      ],
+    },
+    {
+      id: "bounce-third-man",
+      title: "3. Seinä kolmannelle topparille 3",
+      instruction:
+        "Vastustajan 8 on selässä, joten 6 pelaa yhden kosketuksen seinän vapaalle topparille 3. 3 saa pallon liikkeeseen ohi 1. linjan.",
+      durationMs: 1700,
+      autoAdvanceDelayMs: 2600,
+      moves: {
+        "home-3": { to: { x: 49, y: 81 }, facing: 350 },
+        "home-8": { to: { x: 45, y: 66 }, facing: 200 },
+        "home-10": { to: { x: 29, y: 65 }, facing: 150 },
+        "home-2": { to: { x: 63, y: 71 }, facing: 315 },
+        "away-10": { to: { x: 44, y: 85 }, facing: "ball" },
+        "away-11": { to: { x: 55, y: 73 }, facing: "ball" },
+        "away-8": { to: { x: 38, y: 80 }, facing: "ball" },
+      },
+      ball: {
+        type: "inFlight",
+        from: { playerId: "home-6" },
+        to: { playerId: "home-3" },
+      },
+      annotations: [
+        {
+          type: "runArrow",
+          from: { playerId: "home-3" },
+          to: { x: 49, y: 81 },
+        },
+      ],
+    },
+    {
+      id: "accelerate-upfield",
+      title: "4. Kiihdytys välikaistasta ylös",
+      instruction:
+        "Toppari 3 kuljettaa ja murtaa seuraavan linjan pystysyötöllä taskuun 8:lle. Laituri 7 ja kärki 9 kiihdyttävät heti ylöspäin.",
+      durationMs: 1800,
+      autoAdvanceDelayMs: 3000,
+      moves: {
+        "home-3": { to: { x: 47, y: 76 }, facing: 350 },
+        "home-8": { to: { x: 44, y: 65 }, facing: 350 },
+        "home-7": { to: { x: 58, y: 55 }, facing: 350 },
+        "home-9": { to: { x: 38, y: 52 }, facing: 0 },
+        "home-10": { to: { x: 31, y: 61 }, facing: 20 },
+        "away-11": { to: { x: 52, y: 74 }, facing: "ball" },
+        "away-8": { to: { x: 40, y: 74 }, facing: "ball" },
+        "away-5": { to: { x: 43, y: 56 }, facing: "ball" },
+      },
+      ball: {
+        type: "inFlight",
+        from: { playerId: "home-3" },
+        to: { playerId: "home-8" },
+      },
+      annotations: [
+        {
+          type: "runArrow",
+          from: { playerId: "home-3" },
+          to: { x: 47, y: 76 },
+        },
+        {
+          type: "runArrow",
+          from: { playerId: "home-7" },
+          to: { x: 58, y: 55 },
+        },
+        {
+          type: "runArrow",
+          from: { playerId: "home-9" },
+          to: { x: 38, y: 52 },
+        },
+      ],
+    },
+  ],
+};
