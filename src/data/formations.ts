@@ -76,16 +76,17 @@ const AWAY_4_2_3_1: readonly PlayerEntity[] = [
 
 const HOME_4_2_3_1: readonly PlayerEntity[] = [
   // Dutch numbering: 1 GK, 5 LB - 4 LCB - 3 RCB - 2 RB, 6 & 8 pivots, 11 LW - 10 AM - 7 RW, 9 ST
+  // No conga line: fullbacks staggered inside wide wingers by default
   { id: "home-1", team: "home", label: "1", start: { x: 34, y: 100 } },
-  { id: "home-5", team: "home", label: "5", start: { x: 7, y: 80 } },
+  { id: "home-5", team: "home", label: "5", start: { x: 13, y: 80 } },
   { id: "home-4", team: "home", label: "4", start: { x: 24, y: 96 } },
   { id: "home-3", team: "home", label: "3", start: { x: 44, y: 96 } },
-  { id: "home-2", team: "home", label: "2", start: { x: 61, y: 80 } },
+  { id: "home-2", team: "home", label: "2", start: { x: 55, y: 80 } },
   { id: "home-6", team: "home", label: "6", start: { x: 27, y: 83 } },
   { id: "home-8", team: "home", label: "8", start: { x: 41, y: 83 } },
-  { id: "home-11", team: "home", label: "11", start: { x: 8, y: 62 } },
+  { id: "home-11", team: "home", label: "11", start: { x: 7, y: 62 } },
   { id: "home-10", team: "home", label: "10", start: { x: 34, y: 66 } },
-  { id: "home-7", team: "home", label: "7", start: { x: 60, y: 62 } },
+  { id: "home-7", team: "home", label: "7", start: { x: 61, y: 62 } },
   { id: "home-9", team: "home", label: "9", start: { x: 34, y: 53 } },
 ];
 

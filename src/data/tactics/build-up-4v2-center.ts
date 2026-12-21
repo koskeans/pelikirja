@@ -4,16 +4,17 @@ import { createFormation } from "../formations";
 const homePlayers = createFormation("home-4-2-3-1", {
   overrides: {
     "home-1": { start: { x: 34, y: 100.5 }, focus: true, facing: 0 },
-    "home-5": { start: { x: 6, y: 80 }, focus: true, facing: 35 },
+    "home-5": { start: { x: 13, y: 80 }, focus: true, facing: 35 },
     "home-4": { start: { x: 27, y: 99.5 }, focus: true, facing: { playerId: "home-1" } },
     "home-3": { start: { x: 44, y: 97 }, focus: true, facing: "ball" },
     "home-2": { start: { x: 62, y: 80 }, focus: true, facing: 325 },
     // 4v2: single pivot #6 between opponent's front two; #8 lifts into right half-space pocket
+    // No conga line: left #5 inside / #11 wide; right #2 wide / #7 tucked slightly inside
     "home-6": { start: { x: 34, y: 84 }, focus: true, facing: 170 },
     "home-8": { start: { x: 46, y: 67 }, focus: true, facing: 205 },
     "home-11": { start: { x: 7, y: 61 }, focus: true, facing: 110 },
     "home-10": { start: { x: 24, y: 66 }, focus: true, facing: 155 },
-    "home-7": { start: { x: 61, y: 61 }, focus: true, facing: 250 },
+    "home-7": { start: { x: 54, y: 61 }, focus: true, facing: 240 },
     "home-9": { start: { x: 34, y: 53 }, focus: true, facing: 180 },
   },
 });
@@ -102,7 +103,9 @@ export const buildUp4v2Center: Tactic = {
         "home-6": { to: { x: 34, y: 86 }, facing: 120 },
         "home-3": { to: { x: 50, y: 88 }, facing: 335 },
         "home-4": { to: { x: 18, y: 92 }, facing: 25 },
+        "home-5": { to: { x: 14, y: 82 }, facing: 40 },
         "home-2": { to: { x: 62, y: 74 }, facing: 320 },
+        "home-7": { to: { x: 54, y: 60 }, facing: 240 },
         "home-8": { to: { x: 46, y: 66 }, facing: 205 },
         "away-8": { to: { x: 36, y: 82 }, facing: "ball" },
         "away-10": { to: { x: 41, y: 95 }, facing: "ball" },
@@ -135,9 +138,14 @@ export const buildUp4v2Center: Tactic = {
       autoAdvanceDelayMs: 2600,
       moves: {
         "home-3": { to: { x: 49, y: 81 }, facing: 350 },
+        "home-4": { to: { x: 23, y: 89 }, facing: 25 },
+        "home-5": { to: { x: 16, y: 82 }, facing: 45 },
+        "home-6": { to: { x: 33, y: 82 }, facing: 35 },
         "home-8": { to: { x: 45, y: 66 }, facing: 200 },
         "home-10": { to: { x: 29, y: 65 }, facing: 150 },
         "home-2": { to: { x: 63, y: 71 }, facing: 315 },
+        "home-7": { to: { x: 54, y: 59 }, facing: 230 },
+        "away-9": { to: { x: 29, y: 89 }, facing: "ball" },
         "away-10": { to: { x: 45, y: 88 }, facing: "ball" },
         "away-11": { to: { x: 55, y: 73 }, facing: "ball" },
         "away-8": { to: { x: 38, y: 80 }, facing: "ball" },
@@ -159,15 +167,21 @@ export const buildUp4v2Center: Tactic = {
       id: "accelerate-upfield",
       title: "4. Kiihdytys välikaistasta ylös",
       instruction:
-        "Toppari 3 kuljettaa ja murtaa seuraavan linjan pystysyötöllä taskuun 8:lle. Laituri 7 ja kärki 9 kiihdyttävät heti ylöspäin.",
+        "Toppari 3 kuljettaa ja murtaa seuraavan linjan pystysyötöllä taskuun 8:lle. 7 ja 9 kiihdyttävät ylös — 6 suojaa 10-taskun pallon alla.",
       durationMs: 1800,
       autoAdvanceDelayMs: 3000,
       moves: {
         "home-3": { to: { x: 47, y: 76 }, facing: 350 },
+        "home-4": { to: { x: 27, y: 87 }, facing: 20 },
+        "home-5": { to: { x: 17, y: 81 }, facing: 45 },
+        "home-6": { to: { x: 33, y: 78 }, facing: 20 },
         "home-8": { to: { x: 44, y: 65 }, facing: 350 },
-        "home-7": { to: { x: 58, y: 55 }, facing: 350 },
+        "home-7": { to: { x: 53, y: 54 }, facing: 350 },
         "home-9": { to: { x: 38, y: 52 }, facing: 0 },
         "home-10": { to: { x: 31, y: 61 }, facing: 20 },
+        "home-11": { to: { x: 8, y: 57 }, facing: 85 },
+        "away-9": { to: { x: 29, y: 83 }, facing: "ball" },
+        "away-10": { to: { x: 43, y: 82 }, facing: "ball" },
         "away-11": { to: { x: 52, y: 74 }, facing: "ball" },
         "away-8": { to: { x: 40, y: 74 }, facing: "ball" },
         "away-5": { to: { x: 43, y: 56 }, facing: "ball" },
@@ -186,7 +200,7 @@ export const buildUp4v2Center: Tactic = {
         {
           type: "runArrow",
           from: { playerId: "home-7" },
-          to: { x: 58, y: 55 },
+          to: { x: 53, y: 54 },
         },
         {
           type: "runArrow",
