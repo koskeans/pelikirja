@@ -38,15 +38,19 @@ Instructions for AI agents and developers working on the `pelikirja` repository.
    * `PitchCanvas.tsx` iterates over the static `props.tactic.players` array and reads positions reactively via `props.frame().players[player.id]`.
    * `vite.config.ts` uses `base: "/pelikirja/"` and `router.ts` uses hash routing (`#/`, `#/tactic/<id>`).
 
+7. **Team game principles (always apply to football thinking):**
+   * Whenever brainstorming, analyzing, designing, or editing any tactic, drill, or football concept, always read and apply `.agents/skills/game-principles/SKILL.md` (superiority concepts, third man & pocket play, progression, scoring, defending, and transitions).
+
 ## Adding a New Tactic
 
-1. Create `src/data/tactics/<id>.ts` using the `createFormation` helper (`src/data/formations.ts`) and `import type { Tactic } from "../../schema/tactic"`.
+1. Review `.agents/skills/game-principles/SKILL.md` and verify the tactic against the team's game principles checklist.
+2. Create `src/data/tactics/<id>.ts` using the `createFormation` helper (`src/data/formations.ts`) and `import type { Tactic } from "../../schema/tactic"`.
    * Use player IDs `home-1`..`home-11` and `away-1`..`away-11`.
    * Keep phase `title` ≤ 50 characters and `instruction` ≤ 160 characters (fixed-height `CalloutBand`).
    * Ensure focus players, the ball, and annotations (`marking`, `gap`, `runArrow`) stay within the active `viewBox`.
-2. Register the tactic in `src/data/tactics/index.ts`.
-3. Add the tactic `id` to an active theme in `src/data/themes.ts`.
-4. Run checks and make a dedicated commit for the tactic:
+3. Register the tactic in `src/data/tactics/index.ts`.
+4. Add the tactic `id` to an active theme in `src/data/themes.ts`.
+5. Run checks and make a dedicated commit for the tactic:
 
 ```zsh
 # macOS: raise the open file descriptor limit if needed

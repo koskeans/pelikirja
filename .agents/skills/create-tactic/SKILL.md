@@ -10,6 +10,8 @@ description: >-
 
 Guide the coach step by step through designing and implementing a validated Pelikirja tactic. Keep questions short and conversational — ask **one compact step at a time** (2–3 related questions max per turn) instead of dumping a long form. Always reply in the user's language (usually Finnish).
 
+Before designing or reviewing any tactic, read `../game-principles/SKILL.md` and verify the scenario against the team's game principles checklist (superiority concepts, third man & pocket play, progression, scoring, defending, and transitions).
+
 Before writing tactic coordinates, read [pitch-coords.md](./references/pitch-coords.md) for the exact metric pitch reference and `viewBox` bounds.
 
 ## Hard Constraints (Always Enforce)
@@ -35,7 +37,7 @@ Ask the coach:
    - Half pitch (`pitchMode: "half"` + `halfSide: "attack"` or `"defend"`)
    - Small-sided / plain turf (`pitchMode: "plain"` + optional `cameraBox` in meters, e.g., `40 × 40 m`)
 2. **Visible players:** How many players per team should appear (e.g., full 11v11, or only relevant lines such as 6v7 or 4v4)?
-3. **Formation & focus players:** Which formation(s) (`home-4-4-2` / `away-4-4-2`, or add a new preset to `src/data/formations.ts` if needed) and which position numbers (`1`–`11`) are the **focus players** (`focus: true`, full brightness; others dimmed)?
+3. **Formation & focus players:** Which formation(s) (`home-4-2-3-1`, `home-4-4-2`, `away-4-4-2`, `away-4-3-3`, or add a new preset to `src/data/formations.ts` if needed) and which position numbers (`1`–`11`) are the **focus players** (`focus: true`, full brightness; others dimmed)?
 
 ## Step 3: Phase-by-Phase Storyboard (2–4 Phases)
 
