@@ -44,18 +44,18 @@ const AWAY_4_4_2: readonly PlayerEntity[] = [
 
 const HOME_3_2_3_2: readonly PlayerEntity[] = [
   { id: "home-1", team: "home", label: "1", start: { x: 34, y: 98 } },
-  // Back 3
-  { id: "home-3", team: "home", label: "3", start: { x: 19, y: 48 } },
-  { id: "home-5", team: "home", label: "5", start: { x: 34, y: 48 } },
+  // Back 3 (5-4-2)
+  { id: "home-5", team: "home", label: "5", start: { x: 19, y: 48 } },
+  { id: "home-4", team: "home", label: "4", start: { x: 34, y: 48 } },
   { id: "home-2", team: "home", label: "2", start: { x: 49, y: 48 } },
-  // Double pivot (2)
+  // Double pivot 2 (6-3)
   { id: "home-6", team: "home", label: "6", start: { x: 26, y: 37 } },
-  { id: "home-4", team: "home", label: "4", start: { x: 42, y: 37 } },
-  // Upper 3
+  { id: "home-3", team: "home", label: "3", start: { x: 42, y: 37 } },
+  // Upper 3 (11-8-7)
   { id: "home-11", team: "home", label: "11", start: { x: 18, y: 27 } },
   { id: "home-8", team: "home", label: "8", start: { x: 34, y: 27 } },
   { id: "home-7", team: "home", label: "7", start: { x: 50, y: 27 } },
-  // Front 2
+  // Front 2 (10-9)
   { id: "home-10", team: "home", label: "10", start: { x: 27, y: 17 } },
   { id: "home-9", team: "home", label: "9", start: { x: 41, y: 17 } },
 ];

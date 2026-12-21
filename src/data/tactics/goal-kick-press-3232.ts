@@ -13,12 +13,12 @@ const homePlayers = createFormation("home-3-2-3-2", {
     "home-11": { start: { x: 18, y: 27 }, focus: true, facing: "ball" },
     "home-8": { start: { x: 34, y: 27 }, focus: true, facing: "ball" },
     "home-7": { start: { x: 50, y: 27 }, focus: true, facing: "ball" },
-    // Double pivot 2 (y = 37)
+    // Double pivot 2 (y = 37): 6-3
     "home-6": { start: { x: 26, y: 37 }, focus: true, facing: "ball" },
-    "home-4": { start: { x: 42, y: 37 }, focus: true, facing: "ball" },
-    // Back 3 (center CB #5 goal-side below away striker #9)
-    "home-3": { start: { x: 19, y: 48 }, focus: true, facing: "ball" },
-    "home-5": { start: { x: 34, y: 52 }, focus: true, facing: "ball" },
+    "home-3": { start: { x: 42, y: 37 }, focus: true, facing: "ball" },
+    // Back 3 (5-4-2; center CB #4 goal-side below away striker #9)
+    "home-5": { start: { x: 19, y: 48 }, focus: true, facing: "ball" },
+    "home-4": { start: { x: 34, y: 52 }, focus: true, facing: "ball" },
     "home-2": { start: { x: 49, y: 48 }, focus: true, facing: "ball" },
   },
 });
@@ -46,9 +46,9 @@ const ALL_MARKINGS: AnnotationSpec[] = [
   { type: "marking", fromPlayerId: "home-8", toPlayerId: "away-6" },
   { type: "marking", fromPlayerId: "home-7", toPlayerId: "away-3" },
   { type: "marking", fromPlayerId: "home-6", toPlayerId: "away-10" },
-  { type: "marking", fromPlayerId: "home-4", toPlayerId: "away-8" },
-  { type: "marking", fromPlayerId: "home-3", toPlayerId: "away-7" },
-  { type: "marking", fromPlayerId: "home-5", toPlayerId: "away-9" },
+  { type: "marking", fromPlayerId: "home-3", toPlayerId: "away-8" },
+  { type: "marking", fromPlayerId: "home-5", toPlayerId: "away-7" },
+  { type: "marking", fromPlayerId: "home-4", toPlayerId: "away-9" },
   { type: "marking", fromPlayerId: "home-2", toPlayerId: "away-11" },
 ];
 
@@ -98,9 +98,9 @@ export const goalKickPress3232: Tactic = {
         "home-8": { to: { x: 28, y: 27 }, facing: "ball" },
         "home-7": { to: { x: 44, y: 27 }, facing: "ball" },
         "home-6": { to: { x: 24, y: 37 }, facing: "ball" },
-        "home-4": { to: { x: 38, y: 37 }, facing: "ball" },
-        "home-3": { to: { x: 16, y: 46 }, facing: "ball" },
-        "home-5": { to: { x: 30, y: 51 }, facing: "ball" },
+        "home-3": { to: { x: 38, y: 37 }, facing: "ball" },
+        "home-5": { to: { x: 16, y: 46 }, facing: "ball" },
+        "home-4": { to: { x: 30, y: 51 }, facing: "ball" },
         "home-2": { to: { x: 44, y: 48 }, facing: "ball" },
       },
       ball: {
@@ -133,9 +133,9 @@ export const goalKickPress3232: Tactic = {
         "home-8": { to: { x: 24, y: 27 }, facing: "ball" },
         "home-7": { to: { x: 39, y: 27 }, facing: "ball" },
         "home-6": { to: { x: 21, y: 37 }, facing: "ball" },
-        "home-4": { to: { x: 35, y: 37 }, facing: "ball" },
-        "home-3": { to: { x: 13, y: 46 }, facing: "ball" },
-        "home-5": { to: { x: 28, y: 51 }, facing: "ball" },
+        "home-3": { to: { x: 35, y: 37 }, facing: "ball" },
+        "home-5": { to: { x: 13, y: 46 }, facing: "ball" },
+        "home-4": { to: { x: 28, y: 51 }, facing: "ball" },
         "home-2": { to: { x: 40, y: 48 }, facing: "ball" },
       },
       ball: {

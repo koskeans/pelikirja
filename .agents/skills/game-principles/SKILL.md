@@ -20,7 +20,7 @@ When communicating in Finnish or writing player-facing texts in Pelikirja, use t
 - **Audience:** 15-year-old players — keep explanations concrete, clear, and actionable.
 - **Base formation:** **4-2-3-1** using **Dutch position numbers** (*hollantilaiset numerot*):
   `1` GK, `5` LB, `4` LCB, `3` RCB, `2` RB, `6` & `8` double pivot, `11` LW, `10` AM, `7` RW, `9` ST.
-- **High-press formation:** **3-2-3-2**.
+- **High-press formation:** **3-2-3-2** — lines from back to front: `5-4-2`, `6-3`, `11-8-7`, `10-9` (`#3` steps up next to `#6`, `#8` into upper 3, `#10` alongside `#9`).
 
 ---
 
