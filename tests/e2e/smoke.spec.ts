@@ -57,14 +57,32 @@ test.describe("Pelikirja mobile portrait smoke test", () => {
     };
 
     await checkLayoutAndSvg();
+    await expect(page.getByTestId("btn-restart")).toBeDisabled();
+    await expect(page.getByTestId("btn-play")).toContainText("Toista");
 
-    await page.getByTestId("btn-next").click();
+    await page.getByTestId("btn-play").click();
+    await expect(page.getByTestId("btn-play")).toContainText("Seuraava", {
+      timeout: 5000,
+    });
+    await expect(page.getByTestId("btn-restart")).toBeEnabled();
+
+    await page.getByTestId("btn-play").click();
     await expect(page.getByTestId("phase-counter")).toHaveText("2 / 3");
     await checkLayoutAndSvg();
+    await expect(page.getByTestId("btn-play")).toContainText("Seuraava", {
+      timeout: 5000,
+    });
 
-    await page.getByTestId("btn-next").click();
+    await page.getByTestId("btn-play").click();
     await expect(page.getByTestId("phase-counter")).toHaveText("3 / 3");
     await checkLayoutAndSvg();
+    await expect(page.getByTestId("btn-play")).toContainText("Alusta", {
+      timeout: 5000,
+    });
+
+    await page.getByTestId("btn-restart").click();
+    await expect(page.getByTestId("phase-counter")).toHaveText("1 / 3");
+    await expect(page.getByTestId("btn-restart")).toBeDisabled();
 
     await page.getByTestId("btn-back").click();
     await expect(page.getByTestId("theme-detail-view")).toBeVisible();

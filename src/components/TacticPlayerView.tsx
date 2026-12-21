@@ -4,7 +4,7 @@ import { createPlaybackController } from "../engine/playback";
 import { stateAt } from "../engine/stateAt";
 import { CalloutBand } from "./CalloutBand";
 import { PitchCanvas } from "./PitchCanvas";
-import { PlaybackControls } from "./PlaybackControls";
+import { PlaybackControls, type PrimaryActionMode } from "./PlaybackControls";
 
 interface TacticPlayerViewProps {
   tactic: Tactic;
@@ -24,12 +24,19 @@ export function TacticPlayerView(props: TacticPlayerViewProps) {
     () => props.tactic.phases[ctrl.phaseIndex()]
   );
 
-  const canPrev = createMemo(
-    () => ctrl.phaseIndex() > 0 || ctrl.progress() > 0.15
+  const canRestart = createMemo(
+    () => ctrl.phaseIndex() > 0 || ctrl.progress() > 0 || ctrl.isPlaying()
   );
-  const canNext = createMemo(
-    () => ctrl.phaseIndex() < props.tactic.phases.length - 1
-  );
+
+  const primaryMode = createMemo<PrimaryActionMode>(() => {
+    if (ctrl.isPlaying()) return "pause";
+    if (ctrl.progress() >= 1) {
+      return ctrl.phaseIndex() < props.tactic.phases.length - 1
+        ? "next"
+        : "replay";
+    }
+    return "play";
+  });
 
   return (
     <div class="player-shell" data-testid="tactic-player-view">
@@ -94,16 +101,10 @@ export function TacticPlayerView(props: TacticPlayerViewProps) {
       />
 
       <PlaybackControls
-        canPrev={canPrev()}
-        canNext={canNext()}
-        isPlaying={ctrl.isPlaying()}
-        autoAdvance={ctrl.autoAdvance()}
-        speed={ctrl.speed()}
-        onPrev={ctrl.prevPhase}
-        onPlayToggle={ctrl.togglePlay}
-        onNext={ctrl.nextPhase}
-        onAutoToggle={ctrl.toggleAutoAdvance}
-        onSpeedToggle={ctrl.toggleSpeed}
+        canRestart={canRestart()}
+        primaryMode={primaryMode()}
+        onRestart={ctrl.restart}
+        onPrimaryAction={ctrl.togglePlay}
       />
     </div>
   );
