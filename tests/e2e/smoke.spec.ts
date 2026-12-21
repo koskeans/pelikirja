@@ -14,9 +14,9 @@ test.describe("Pelikirja mobile portrait smoke test", () => {
 
     await page.goto("./");
     await expect(page.getByTestId("home-view")).toBeVisible();
-    await expect(page.getByTestId("tactic-card-front-two-press")).toBeVisible();
+    await expect(page.getByTestId("tactic-card-goal-kick-press-3232")).toBeVisible();
 
-    await page.getByTestId("tactic-card-front-two-press").click();
+    await page.getByTestId("tactic-card-goal-kick-press-3232").click();
     await expect(page.getByTestId("tactic-player-view")).toBeVisible();
     await expect(page.getByTestId("phase-counter")).toHaveText("1 / 3");
 
@@ -62,7 +62,7 @@ test.describe("Pelikirja mobile portrait smoke test", () => {
   test("supports direct hash deep links and falls back to home on unknown tactic ID", async ({
     page,
   }) => {
-    await page.goto("./#/tactic/front-two-press");
+    await page.goto("./#/tactic/goal-kick-press-3232");
     await expect(page.getByTestId("tactic-player-view")).toBeVisible();
 
     await page.goto("./#/tactic/does-not-exist");

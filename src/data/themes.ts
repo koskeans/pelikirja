@@ -5,7 +5,7 @@ export const THEMES: readonly ThemePlaylist[] = [
     id: "high-press",
     title: "Korkea prässi",
     status: "active",
-    tacticIds: ["front-two-press", "goal-kick-press-3232"],
+    tacticIds: ["goal-kick-press-3232"],
   },
   {
     id: "build-up",
