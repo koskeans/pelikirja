@@ -17,4 +17,14 @@ export const THEMES: readonly ThemePlaylist[] = [
       "build-up-5v3-double-pivot",
     ],
   },
+  {
+    id: "pocket-play",
+    title: "Taskupeli",
+    status: "active",
+    tacticIds: [
+      "pocket-front-turn",
+      "pocket-back-third-man",
+      "pocket-bounce-pass",
+    ],
+  },
 ];
