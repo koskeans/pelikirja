@@ -4,16 +4,17 @@ import { createFormation } from "../formations";
 const homePlayers = createFormation("home-4-2-3-1", {
   overrides: {
     "home-1": { start: { x: 34, y: 100 }, focus: true, facing: 320 },
-    "home-5": { start: { x: 6, y: 80 }, focus: true, facing: 35 },
+    "home-5": { start: { x: 13, y: 80 }, focus: true, facing: 35 },
     "home-4": { start: { x: 20, y: 95 }, focus: true, facing: "ball" },
     "home-3": { start: { x: 48, y: 95 }, focus: true, facing: "ball" },
-    "home-2": { start: { x: 62, y: 80 }, focus: true, facing: 325 },
+    "home-2": { start: { x: 56, y: 80 }, focus: true, facing: 325 },
     // 5v3: both #6 and #8 occupy the two gaps between the opponent's front three (staggered)
+    // No conga line: wingers #11/#7 hold width, fullbacks #5/#2 start slightly inside
     "home-6": { start: { x: 25, y: 84 }, focus: true, facing: 215 },
     "home-8": { start: { x: 43, y: 80 }, focus: true, facing: 225 },
-    "home-11": { start: { x: 8, y: 62 }, focus: true, facing: 115 },
+    "home-11": { start: { x: 7, y: 62 }, focus: true, facing: 115 },
     "home-10": { start: { x: 34, y: 66 }, focus: true, facing: 180 },
-    "home-7": { start: { x: 60, y: 62 }, focus: true, facing: 245 },
+    "home-7": { start: { x: 62, y: 62 }, focus: true, facing: 245 },
     "home-9": { start: { x: 34, y: 53 }, focus: true, facing: 180 },
   },
 });
@@ -87,7 +88,7 @@ export const buildUp5v3DoublePivot: Tactic = {
         "home-1": { to: { x: 36, y: 99 }, facing: 20 },
         "home-8": { to: { x: 43, y: 82 }, facing: 205 },
         "home-3": { to: { x: 50, y: 93 }, facing: 340 },
-        "home-2": { to: { x: 60, y: 82 }, facing: 290 },
+        "home-2": { to: { x: 57, y: 82 }, facing: 290 },
         "home-10": { to: { x: 38, y: 66 }, facing: 165 },
         "away-7": { to: { x: 18, y: 91 }, facing: "ball" },
         "away-9": { to: { x: 26, y: 87 }, facing: "ball" },
@@ -164,7 +165,9 @@ export const buildUp5v3DoublePivot: Tactic = {
         "home-3": { to: { x: 46, y: 90 }, facing: 0 },
         "home-10": { to: { x: 39, y: 65 }, facing: 135 },
         "home-7": { to: { x: 63, y: 58 }, facing: 300 },
-        "away-11": { to: { x: 49, y: 84 }, facing: "ball" },
+        "away-7": { to: { x: 18, y: 86 }, facing: "ball" },
+        "away-9": { to: { x: 31, y: 84 }, facing: "ball" },
+        "away-11": { to: { x: 49, y: 82 }, facing: "ball" },
         "away-10": { to: { x: 44, y: 78 }, facing: "ball" },
       },
       ball: {
@@ -197,6 +200,9 @@ export const buildUp5v3DoublePivot: Tactic = {
         "home-4": { to: { x: 25, y: 88 }, facing: 15 },
         "home-5": { to: { x: 16, y: 82 }, facing: 35 },
         "home-6": { to: { x: 32, y: 80 }, facing: 30 },
+        "away-7": { to: { x: 19, y: 80 }, facing: "ball" },
+        "away-9": { to: { x: 32, y: 81 }, facing: "ball" },
+        "away-11": { to: { x: 47, y: 79 }, facing: "ball" },
         "away-10": { to: { x: 46, y: 72 }, facing: "ball" },
         "away-6": { to: { x: 37, y: 68 }, facing: "ball" },
         "away-3": { to: { x: 60, y: 56 }, facing: "ball" },
