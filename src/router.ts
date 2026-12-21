@@ -1,15 +1,26 @@
 import { createSignal, onCleanup } from "solid-js";
 import { TACTICS_BY_ID } from "./data/tactics";
+import { THEMES_BY_ID } from "./data/themes";
 
-export type Route = { kind: "home" } | { kind: "tactic"; id: string };
+export type Route =
+  | { kind: "home" }
+  | { kind: "theme"; id: string }
+  | { kind: "tactic"; id: string };
 
 export function parseHash(hash: string): Route {
   const cleaned = hash.replace(/^#/, "");
-  const match = /^\/tactic\/([^/]+)$/.exec(cleaned);
-  if (match) {
-    const id = decodeURIComponent(match[1]);
+  const tacticMatch = /^\/tactic\/([^/]+)$/.exec(cleaned);
+  if (tacticMatch) {
+    const id = decodeURIComponent(tacticMatch[1]);
     if (TACTICS_BY_ID[id]) {
       return { kind: "tactic", id };
+    }
+  }
+  const themeMatch = /^\/theme\/([^/]+)$/.exec(cleaned);
+  if (themeMatch) {
+    const id = decodeURIComponent(themeMatch[1]);
+    if (THEMES_BY_ID[id]) {
+      return { kind: "theme", id };
     }
   }
   return { kind: "home" };
@@ -29,9 +40,13 @@ export function createHashRouter() {
     window.location.hash = "#/";
   };
 
+  const navigateToTheme = (id: string) => {
+    window.location.hash = `#/theme/${encodeURIComponent(id)}`;
+  };
+
   const navigateToTactic = (id: string) => {
     window.location.hash = `#/tactic/${encodeURIComponent(id)}`;
   };
 
-  return { route, navigateHome, navigateToTactic };
+  return { route, navigateHome, navigateToTheme, navigateToTactic };
 }

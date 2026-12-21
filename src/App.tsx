@@ -1,15 +1,23 @@
-import { ErrorBoundary, Show, createMemo } from "solid-js";
+import { ErrorBoundary, Match, Switch, createMemo } from "solid-js";
 import { TACTICS_BY_ID } from "./data/tactics";
+import { THEMES_BY_ID, getThemeForTactic } from "./data/themes";
 import { createHashRouter } from "./router";
 import { TacticPlayerView } from "./components/TacticPlayerView";
+import { ThemeDetailView } from "./components/ThemeDetailView";
 import { ThemeListView } from "./components/ThemeListView";
 
 export function App() {
-  const { route, navigateHome, navigateToTactic } = createHashRouter();
+  const { route, navigateHome, navigateToTheme, navigateToTactic } =
+    createHashRouter();
 
   const activeTactic = createMemo(() => {
     const r = route();
     return r.kind === "tactic" ? TACTICS_BY_ID[r.id] : undefined;
+  });
+
+  const activeTheme = createMemo(() => {
+    const r = route();
+    return r.kind === "theme" ? THEMES_BY_ID[r.id] : undefined;
   });
 
   return (
@@ -28,15 +36,33 @@ export function App() {
         </main>
       )}
     >
-      <Show
-        when={activeTactic()}
-        keyed
-        fallback={<ThemeListView onSelectTactic={navigateToTactic} />}
-      >
-        {(tactic) => (
-          <TacticPlayerView tactic={tactic} onBack={navigateHome} />
-        )}
-      </Show>
+      <Switch fallback={<ThemeListView onSelectTheme={navigateToTheme} />}>
+        <Match when={activeTactic()} keyed>
+          {(tactic) => {
+            const parentTheme = getThemeForTactic(tactic.id);
+            return (
+              <TacticPlayerView
+                tactic={tactic}
+                backLabel={parentTheme ? "Takaisin" : "Teemat"}
+                onBack={() =>
+                  parentTheme
+                    ? navigateToTheme(parentTheme.id)
+                    : navigateHome()
+                }
+              />
+            );
+          }}
+        </Match>
+        <Match when={activeTheme()} keyed>
+          {(theme) => (
+            <ThemeDetailView
+              theme={theme}
+              onBack={navigateHome}
+              onSelectTactic={navigateToTactic}
+            />
+          )}
+        </Match>
+      </Switch>
     </ErrorBoundary>
   );
 }

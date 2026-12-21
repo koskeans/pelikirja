@@ -14,6 +14,13 @@ test.describe("Pelikirja mobile portrait smoke test", () => {
 
     await page.goto("./");
     await expect(page.getByTestId("home-view")).toBeVisible();
+    await expect(page.getByTestId("theme-card-high-press")).toBeVisible();
+    await expect(page.getByTestId("theme-card-build-up")).toBeVisible();
+    await expect(page.getByTestId("theme-card-pocket-play")).toBeVisible();
+
+    await page.getByTestId("theme-card-high-press").click();
+    await expect(page.getByTestId("theme-detail-view")).toBeVisible();
+    await expect(page.getByTestId("theme-principle")).toBeVisible();
     await expect(page.getByTestId("tactic-card-goal-kick-press-3232")).toBeVisible();
 
     await page.getByTestId("tactic-card-goal-kick-press-3232").click();
@@ -56,14 +63,26 @@ test.describe("Pelikirja mobile portrait smoke test", () => {
     await expect(page.getByTestId("phase-counter")).toHaveText("3 / 3");
     await checkLayoutAndSvg();
 
+    await page.getByTestId("btn-back").click();
+    await expect(page.getByTestId("theme-detail-view")).toBeVisible();
+    await page.getByTestId("btn-back-home").click();
+    await expect(page.getByTestId("home-view")).toBeVisible();
+
     expect(errors).toEqual([]);
   });
 
-  test("supports direct hash deep links and falls back to home on unknown tactic ID", async ({
+  test("supports direct hash deep links for themes and tactics with fallback to home", async ({
     page,
   }) => {
+    await page.goto("./#/theme/pocket-play");
+    await expect(page.getByTestId("theme-detail-view")).toBeVisible();
+    await expect(page.getByTestId("tactic-card-pocket-front-turn")).toBeVisible();
+
     await page.goto("./#/tactic/goal-kick-press-3232");
     await expect(page.getByTestId("tactic-player-view")).toBeVisible();
+
+    await page.goto("./#/theme/does-not-exist");
+    await expect(page.getByTestId("home-view")).toBeVisible();
 
     await page.goto("./#/tactic/does-not-exist");
     await expect(page.getByTestId("home-view")).toBeVisible();

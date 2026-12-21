@@ -303,6 +303,7 @@ export const TacticSchema = z
 export const ThemePlaylistSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1).max(60),
+  summary: z.string().min(1).max(160).optional(),
   status: z.enum(["active", "archived"]),
   tacticIds: z.array(z.string().min(1)).min(1),
 });

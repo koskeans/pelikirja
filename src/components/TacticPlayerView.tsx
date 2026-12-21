@@ -8,6 +8,7 @@ import { PlaybackControls } from "./PlaybackControls";
 
 interface TacticPlayerViewProps {
   tactic: Tactic;
+  backLabel?: string;
   onBack: () => void;
 }
 
@@ -53,7 +54,7 @@ export function TacticPlayerView(props: TacticPlayerViewProps) {
           >
             <path d="M12.5 4.5L7 10l5.5 5.5" />
           </svg>
-          <span>Teemat</span>
+          <span>{props.backLabel ?? "Teemat"}</span>
         </button>
 
         <div class="top-title-wrap">
