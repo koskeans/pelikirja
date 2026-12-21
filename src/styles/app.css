@@ -133,6 +133,30 @@ body,
   transform: scale(0.985);
 }
 
+.theme-card-unseen {
+  border-color: var(--accent-border);
+}
+
+.unseen-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tactic-card-unseen {
+  border-color: var(--accent-border);
+  border-left: 3px solid var(--accent);
+}
+
 .theme-card-top {
   display: flex;
   align-items: flex-start;

@@ -17,11 +17,14 @@ test.describe("Pelikirja mobile portrait smoke test", () => {
     await expect(page.getByTestId("theme-card-high-press")).toBeVisible();
     await expect(page.getByTestId("theme-card-build-up")).toBeVisible();
     await expect(page.getByTestId("theme-card-pocket-play")).toBeVisible();
+    await expect(page.getByTestId("theme-card-superiority-concepts")).toBeVisible();
+    await expect(page.getByTestId("theme-unseen-high-press")).toHaveText("1 uusi");
 
     await page.getByTestId("theme-card-high-press").click();
     await expect(page.getByTestId("theme-detail-view")).toBeVisible();
     await expect(page.getByTestId("theme-principle")).toBeVisible();
     await expect(page.getByTestId("tactic-card-goal-kick-press-3232")).toBeVisible();
+    await expect(page.getByTestId("tactic-unseen-goal-kick-press-3232")).toBeVisible();
 
     await page.getByTestId("tactic-card-goal-kick-press-3232").click();
     await expect(page.getByTestId("tactic-player-view")).toBeVisible();
@@ -65,8 +68,16 @@ test.describe("Pelikirja mobile portrait smoke test", () => {
 
     await page.getByTestId("btn-back").click();
     await expect(page.getByTestId("theme-detail-view")).toBeVisible();
+    await expect(page.getByTestId("tactic-unseen-goal-kick-press-3232")).toBeHidden();
     await page.getByTestId("btn-back-home").click();
     await expect(page.getByTestId("home-view")).toBeVisible();
+    await expect(page.getByTestId("theme-unseen-high-press")).toBeHidden();
+
+    // Seen state persists across reload via localStorage
+    await page.reload();
+    await expect(page.getByTestId("home-view")).toBeVisible();
+    await expect(page.getByTestId("theme-unseen-high-press")).toBeHidden();
+    await expect(page.getByTestId("theme-unseen-pocket-play")).toHaveText("3 uutta");
 
     expect(errors).toEqual([]);
   });

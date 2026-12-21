@@ -5,6 +5,7 @@ import { MODE_LABELS, PitchModeGlyph } from "./PitchModeGlyph";
 
 interface ThemeDetailViewProps {
   theme: ThemePlaylist;
+  isSeen: (tacticId: string) => boolean;
   onBack: () => void;
   onSelectTactic: (id: string) => void;
 }
@@ -58,10 +59,11 @@ export function ThemeDetailView(props: ThemeDetailViewProps) {
             {(tacticId) => {
               const tactic = TACTICS_BY_ID[tacticId];
               if (!tactic) return null;
+              const unseen = () => !props.isSeen(tactic.id);
               return (
                 <button
                   type="button"
-                  class="tactic-card"
+                  class={`tactic-card ${unseen() ? "tactic-card-unseen" : ""}`}
                   data-testid={`tactic-card-${tactic.id}`}
                   onClick={() => props.onSelectTactic(tactic.id)}
                 >
@@ -80,6 +82,14 @@ export function ThemeDetailView(props: ThemeDetailViewProps) {
                       </span>
                     </div>
                   </div>
+                  <Show when={unseen()}>
+                    <span
+                      class="unseen-badge"
+                      data-testid={`tactic-unseen-${tactic.id}`}
+                    >
+                      Uusi
+                    </span>
+                  </Show>
                   <span class="tactic-chevron" aria-hidden="true">
                     <svg
                       viewBox="0 0 20 20"

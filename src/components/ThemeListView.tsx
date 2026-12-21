@@ -6,6 +6,7 @@ import { PitchModeGlyph } from "./PitchModeGlyph";
 
 interface ThemeListViewProps {
   onSelectTheme: (id: string) => void;
+  countUnseen: (tacticIds: readonly string[]) => number;
 }
 
 function getPrimaryPitchMode(theme: ThemePlaylist): PitchMode {
@@ -17,33 +18,50 @@ function formatTacticCount(count: number): string {
   return count === 1 ? "1 animaatio" : `${count} animaatiota`;
 }
 
+function formatUnseenCount(count: number): string {
+  return count === 1 ? "1 uusi" : `${count} uutta`;
+}
+
 function ThemeCard(props: {
   theme: ThemePlaylist;
+  unseenCount: number;
   onSelect: (id: string) => void;
 }) {
   return (
     <button
       type="button"
-      class="theme-card"
+      class={`theme-card ${props.unseenCount > 0 ? "theme-card-unseen" : ""}`}
       data-testid={`theme-card-${props.theme.id}`}
       onClick={() => props.onSelect(props.theme.id)}
     >
       <div class="theme-card-top">
         <PitchModeGlyph mode={getPrimaryPitchMode(props.theme)} />
-        <span class="theme-card-chevron" aria-hidden="true">
-          <svg
-            viewBox="0 0 20 20"
-            width="16"
-            height="16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+        <Show
+          when={props.unseenCount > 0}
+          fallback={
+            <span class="theme-card-chevron" aria-hidden="true">
+              <svg
+                viewBox="0 0 20 20"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M7.5 4.5L13 10l-5.5 5.5" />
+              </svg>
+            </span>
+          }
+        >
+          <span
+            class="unseen-badge"
+            data-testid={`theme-unseen-${props.theme.id}`}
           >
-            <path d="M7.5 4.5L13 10l-5.5 5.5" />
-          </svg>
-        </span>
+            {formatUnseenCount(props.unseenCount)}
+          </span>
+        </Show>
       </div>
       <div class="theme-card-footer">
         <h2 class="theme-card-title">{props.theme.title}</h2>
@@ -105,7 +123,11 @@ export function ThemeListView(props: ThemeListViewProps) {
         <section class="theme-grid" aria-label="Aktiiviset teemat">
           <For each={activeThemes()}>
             {(theme) => (
-              <ThemeCard theme={theme} onSelect={props.onSelectTheme} />
+              <ThemeCard
+                theme={theme}
+                unseenCount={props.countUnseen(theme.tacticIds)}
+                onSelect={props.onSelectTheme}
+              />
             )}
           </For>
         </section>
@@ -119,7 +141,11 @@ export function ThemeListView(props: ThemeListViewProps) {
               <div class="theme-grid">
                 <For each={archivedThemes()}>
                   {(theme) => (
-                    <ThemeCard theme={theme} onSelect={props.onSelectTheme} />
+                    <ThemeCard
+                      theme={theme}
+                      unseenCount={props.countUnseen(theme.tacticIds)}
+                      onSelect={props.onSelectTheme}
+                    />
                   )}
                 </For>
               </div>
