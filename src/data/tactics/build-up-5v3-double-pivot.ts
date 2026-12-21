@@ -4,17 +4,17 @@ import { createFormation } from "../formations";
 const homePlayers = createFormation("home-4-2-3-1", {
   overrides: {
     "home-1": { start: { x: 34, y: 100 }, focus: true, facing: 320 },
-    "home-5": { start: { x: 13, y: 80 }, focus: true, facing: 35 },
+    "home-5": { start: { x: 6, y: 80 }, focus: true, facing: 35 },
     "home-4": { start: { x: 20, y: 95 }, focus: true, facing: "ball" },
     "home-3": { start: { x: 48, y: 95 }, focus: true, facing: "ball" },
-    "home-2": { start: { x: 56, y: 80 }, focus: true, facing: 325 },
+    "home-2": { start: { x: 62, y: 80 }, focus: true, facing: 325 },
     // 5v3: both #6 and #8 occupy the two gaps between the opponent's front three (staggered)
-    // No conga line: wingers #11/#7 hold width, fullbacks #5/#2 start slightly inside
+    // Open passing lanes to wide fullbacks #5/#2 at start; wingers #11/#7 start inside (no conga line)
     "home-6": { start: { x: 25, y: 84 }, focus: true, facing: 215 },
     "home-8": { start: { x: 43, y: 80 }, focus: true, facing: 225 },
-    "home-11": { start: { x: 7, y: 62 }, focus: true, facing: 115 },
+    "home-11": { start: { x: 15, y: 62 }, focus: true, facing: 120 },
     "home-10": { start: { x: 34, y: 66 }, focus: true, facing: 180 },
-    "home-7": { start: { x: 62, y: 62 }, focus: true, facing: 245 },
+    "home-7": { start: { x: 53, y: 62 }, focus: true, facing: 240 },
     "home-9": { start: { x: 34, y: 53 }, focus: true, facing: 180 },
   },
 });
@@ -88,7 +88,7 @@ export const buildUp5v3DoublePivot: Tactic = {
         "home-1": { to: { x: 36, y: 99 }, facing: 20 },
         "home-8": { to: { x: 43, y: 82 }, facing: 205 },
         "home-3": { to: { x: 50, y: 93 }, facing: 340 },
-        "home-2": { to: { x: 57, y: 82 }, facing: 290 },
+        "home-2": { to: { x: 62, y: 81 }, facing: 295 },
         "home-10": { to: { x: 38, y: 66 }, facing: 165 },
         "away-7": { to: { x: 18, y: 91 }, facing: "ball" },
         "away-9": { to: { x: 26, y: 87 }, facing: "ball" },
@@ -117,9 +117,9 @@ export const buildUp5v3DoublePivot: Tactic = {
     },
     {
       id: "line-breaking-pass-to-eight",
-      title: "3. 1 pelaa 8:lle — 2 irtoaa seinään",
+      title: "3. 1 pelaa 8:lle — 2 kaventaa, 7 levittää",
       instruction:
-        "Maalivahti 1 syöttää vapaaseen rakoon 8:lle. Vastustajan 10 iskee selkään, joten 8 ei käänny — pakki 2 hakeutuu välikaistaan seinäksi.",
+        "1 syöttää vapaaseen rakoon 8:lle. Vastustajan 10 on selässä, joten 8 ei käänny — pakki 2 kaventaa välikaistaan seinäksi ja laituri 7 levittää laitaan.",
       durationMs: 1700,
       autoAdvanceDelayMs: 2600,
       moves: {
@@ -129,7 +129,8 @@ export const buildUp5v3DoublePivot: Tactic = {
         "home-4": { to: { x: 22, y: 92 }, facing: 20 },
         "home-5": { to: { x: 14, y: 84 }, facing: 35 },
         "home-6": { to: { x: 27, y: 84 }, facing: 45 },
-        "home-7": { to: { x: 63, y: 61 }, facing: 250 },
+        "home-11": { to: { x: 7, y: 61 }, facing: 110 },
+        "home-7": { to: { x: 62, y: 60 }, facing: 255 },
         "home-10": { to: { x: 38, y: 65 }, facing: 155 },
         "away-10": { to: { x: 42, y: 77 }, facing: "ball" },
         "away-11": { to: { x: 48, y: 85 }, facing: "ball" },
@@ -150,6 +151,11 @@ export const buildUp5v3DoublePivot: Tactic = {
           type: "runArrow",
           from: { playerId: "home-2" },
           to: { x: 55, y: 82 },
+        },
+        {
+          type: "runArrow",
+          from: { playerId: "home-7" },
+          to: { x: 62, y: 60 },
         },
       ],
     },
