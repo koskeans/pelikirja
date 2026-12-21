@@ -45,17 +45,17 @@ export const buildUp4v2Center: Tactic = {
   phases: [
     {
       id: "goal-kick-to-gk",
-      title: "1. Toppari 4 avaa 1:lle ja levittää",
+      title: "1. Toppari 4 avaa 1:lle, kärjet prässäävät",
       instruction:
-        "Toppari 4 syöttää maalipotkun 1:lle ja topparit 4 ja 3 levittävät välikaistoille. Pohja 6 pysyy kärkien välissä luoden 4v2-ylivoiman.",
+        "Toppari 4 syöttää maalipotkun 1:lle ja topparit levittävät. Vastustajan kärjet prässäävät 1:tä — pohja 6 hakee edun kärkien väliin (4v2).",
       durationMs: 1700,
       autoAdvanceDelayMs: 2600,
       moves: {
         "home-4": { to: { x: 17, y: 95 }, facing: "ball" },
         "home-3": { to: { x: 51, y: 95 }, facing: "ball" },
         "home-6": { to: { x: 34, y: 85.5 }, facing: 165 },
-        "away-9": { to: { x: 24, y: 87.5 }, facing: "ball" },
-        "away-10": { to: { x: 44, y: 87.5 }, facing: "ball" },
+        "away-9": { to: { x: 26, y: 92 }, facing: "ball" },
+        "away-10": { to: { x: 42, y: 92 }, facing: "ball" },
       },
       ball: {
         type: "inFlight",
@@ -79,24 +79,34 @@ export const buildUp4v2Center: Tactic = {
           from: { playerId: "home-3" },
           to: { x: 51, y: 95 },
         },
+        {
+          type: "runArrow",
+          from: { playerId: "away-9" },
+          to: { x: 26, y: 92 },
+        },
+        {
+          type: "runArrow",
+          from: { playerId: "away-10" },
+          to: { x: 42, y: 92 },
+        },
       ],
     },
     {
       id: "pass-to-six",
-      title: "2. Syöttö kärkien väliin 6:lle",
+      title: "2. Syöttö kärkien välistä 6:lle",
       instruction:
-        "Kärjet levittävät toppareihin, joten väli aukeaa. Maalivahti 1 pelaa kovaa 6:lle, ja toppari 3 nostaa pelattavaksi seinää varten.",
+        "Kun kärjet antavat painetta 1:lle, väli jää auki. 1 pelaa kovaa kärkien välistä 6:lle, ja toppari 3 nostaa pelattavaksi seinää varten.",
       durationMs: 1700,
       autoAdvanceDelayMs: 2600,
       moves: {
-        "home-6": { to: { x: 34, y: 86.5 }, facing: 120 },
+        "home-6": { to: { x: 34, y: 86 }, facing: 120 },
         "home-3": { to: { x: 50, y: 88 }, facing: 335 },
         "home-4": { to: { x: 18, y: 92 }, facing: 25 },
         "home-2": { to: { x: 62, y: 74 }, facing: 320 },
         "home-8": { to: { x: 46, y: 66 }, facing: 205 },
         "away-8": { to: { x: 36, y: 82 }, facing: "ball" },
-        "away-10": { to: { x: 42, y: 88 }, facing: "ball" },
-        "away-9": { to: { x: 26, y: 88 }, facing: "ball" },
+        "away-10": { to: { x: 41, y: 95 }, facing: "ball" },
+        "away-9": { to: { x: 28, y: 96 }, facing: "ball" },
       },
       ball: {
         type: "inFlight",
@@ -128,7 +138,7 @@ export const buildUp4v2Center: Tactic = {
         "home-8": { to: { x: 45, y: 66 }, facing: 200 },
         "home-10": { to: { x: 29, y: 65 }, facing: 150 },
         "home-2": { to: { x: 63, y: 71 }, facing: 315 },
-        "away-10": { to: { x: 44, y: 85 }, facing: "ball" },
+        "away-10": { to: { x: 45, y: 88 }, facing: "ball" },
         "away-11": { to: { x: 55, y: 73 }, facing: "ball" },
         "away-8": { to: { x: 38, y: 80 }, facing: "ball" },
       },
