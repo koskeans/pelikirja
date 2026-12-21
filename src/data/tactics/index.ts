@@ -1,4 +1,8 @@
 import type { Tactic } from "../../schema/tactic";
+import { advantageDynamic } from "./advantage-dynamic";
+import { advantageNumerical } from "./advantage-numerical";
+import { advantagePositional } from "./advantage-positional";
+import { advantageQualitative } from "./advantage-qualitative";
 import { buildUp4v2Center } from "./build-up-4v2-center";
 import { buildUp4v2HalfspaceCb } from "./build-up-4v2-halfspace-cb";
 import { buildUp5v3DoublePivot } from "./build-up-5v3-double-pivot";
@@ -15,6 +19,10 @@ export const TACTICS: readonly Tactic[] = [
   pocketFrontTurn,
   pocketBackThirdMan,
   pocketBouncePass,
+  advantageNumerical,
+  advantagePositional,
+  advantageDynamic,
+  advantageQualitative,
 ];
 
 export const TACTICS_BY_ID: Readonly<Record<string, Tactic>> =

@@ -33,6 +33,19 @@ export const THEMES: readonly ThemePlaylist[] = [
       "pocket-bounce-pass",
     ],
   },
+  {
+    id: "superiority-concepts",
+    title: "Edun käsitteet",
+    summary:
+      "Luo ohitettavaan linjaan etu kuljettamalla tai liikkumalla: määrällinen, positionaalinen, dynaaminen tai laadullinen etu.",
+    status: "active",
+    tacticIds: [
+      "advantage-numerical",
+      "advantage-positional",
+      "advantage-dynamic",
+      "advantage-qualitative",
+    ],
+  },
 ];
 
 export const THEMES_BY_ID: Readonly<Record<string, ThemePlaylist>> =
