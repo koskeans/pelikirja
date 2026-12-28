@@ -16,13 +16,13 @@ export const buildUp3Zone5v5PlusMidfield: Drill = {
     "Pidä kova tempo: pallo lähtee aina heti maalivahdilta, lasketaan maalit ja pallonmenetyksessä 2 lähintä prässää välittömästi (5 s sääntö).",
   ],
   flow: [
-    "Pelataan 48 × 30 m kentällä, joka on jaettu kolmeen 16 m vyöhykkeeseen; molemmissa päädyissä on iso maali ja maalivahti.",
+    "Pelataan 58 × 30 m kentällä: päätyalueet 30 × 24 m ja keskivyöhyke 30 × 10 m; molemmissa päädyissä on iso maali ja maalivahti.",
     "Avausvyöhykkeellä pelataan 5v5 + maalivahti (ylivoima avaajalla), keskivyöhykkeellä 2v2 + keltainen keskijokeri (J) ja hyökkäysvyöhykkeellä viimeistellään maalivahtia vastaan.",
     "Pallo lähtee jokaisen maalin tai ulosmenon jälkeen välittömästi maalivahdilta korkean tempon säilyttämiseksi.",
     "Lasketaan maalit ja pelataan kovatehoisia 4–5 minuutin jaksoja lyhyellä palautuksella; riistosta prässäävä joukkue saa hyökätä heti vastustajan maalia kohti.",
   ],
   setup: {
-    dimensionsLabel: "48 × 30 m (3 × 16 m vyöhyke)",
+    dimensionsLabel: "58 × 30 m (24 + 10 + 24 m)",
     minPlayers: 11,
     idealPlayers: 17,
     maxPlayers: 18,
@@ -43,12 +43,12 @@ export const buildUp3Zone5v5PlusMidfield: Drill = {
     {
       playerCount: "13 pelaajaa",
       adjustment:
-        "Pidä 5v5 päätyalueella ja pelaa keskivyöhykkeellä pelkällä keskijokerilla (2 MV + 5v5 + J); kavenna keskivyöhykettä tarvittaessa 12 metriin.",
+        "Pidä 5v5 päätyalueella ja pelaa keskivyöhykkeellä pelkällä keskijokerilla (2 MV + 5v5 + J).",
     },
     {
       playerCount: "11–12 pelaajaa",
       adjustment:
-        "Pelaa 2 MV + 4v4 + keskijokeri (11 pel., 12. pelaaja kiertävänä vaihtona tai 5v4+J) ja tiivistä kenttä 42 × 26 m kokoon.",
+        "Pelaa 2 MV + 4v4 + keskijokeri (11 pel., 12. pelaaja kiertävänä vaihtona tai 5v4+J) ja tiivistä kenttä 46 × 26 m kokoon.",
     },
     {
       playerCount: "Maalivahdit poissa",
@@ -57,75 +57,75 @@ export const buildUp3Zone5v5PlusMidfield: Drill = {
     },
   ],
   progressions: [
+    "Jos kenttätilaa on riittävästi: pelaa sama harjoite 16-alueen (boksin) kanssa niin, että jokainen hyökkäys käynnistyy maalipotkusta.",
     "Kosketusrajoitus hyökkäysvyöhykkeellä (esim. max 2 kosketusta tai yhden kosketuksen viimeistely).",
     "Paitsiosääntö voimassa hyökkäysvyöhykkeellä — palkitsee oikea-aikaisen juoksun linjan taakse.",
     "Porrastettu pisteytys: omalta avausvyöhykkeeltä rakennettu maali 1 p, keskivyöhykkeen riistosta 2 p ja hyökkäysvyöhykkeen riistosta 3 p.",
   ],
   diagram: {
     pitchMode: "plain",
-    cameraBox: { x: 16, y: 24, width: 36, height: 56 },
+    cameraBox: { x: 16, y: 20, width: 36, height: 64 },
     homeRole: "attack",
     equipment: {
       zones: [
         {
           x: 19,
-          y: 28,
+          y: 23,
           width: 30,
-          height: 16,
-          label: "Hyökkäysvyöhyke (paitsio)",
+          height: 24,
+          label: "Hyökkäysvyöhyke · 30 × 24 m",
           cornerCones: "yellow",
         },
         {
           x: 19,
-          y: 44,
+          y: 47,
           width: 30,
-          height: 16,
-          label: "Keskivyöhyke 2v2 + J",
+          height: 10,
+          label: "Keskivyöhyke 2v2+J · 10 m",
           cornerCones: "orange",
         },
         {
           x: 19,
-          y: 60,
+          y: 57,
           width: 30,
-          height: 16,
-          label: "Avausvyöhyke 5v5",
-          showDimensions: true,
+          height: 24,
+          label: "Avausvyöhyke 5v5 · 30 × 24 m",
           cornerCones: "yellow",
         },
       ],
       miniGoals: [
-        { x: 34, y: 28, width: 7.32, rotation: 180 },
-        { x: 34, y: 76, width: 7.32, rotation: 0 },
+        { x: 34, y: 23, width: 7.32, rotation: 180 },
+        { x: 34, y: 81, width: 7.32, rotation: 0 },
       ],
     },
     players: [
-      // Bottom build-up zone (Home MV + 5v5)
-      { id: "home-mv", team: "home", label: "MV", start: { x: 34, y: 74.5 }, facing: 0 },
-      { id: "home-4", team: "home", label: "4", start: { x: 26, y: 71 }, facing: 0 },
-      { id: "home-3", team: "home", label: "3", start: { x: 42, y: 71 }, facing: 0 },
-      { id: "home-5", team: "home", label: "5", start: { x: 21.5, y: 65 }, facing: 45 },
-      { id: "home-2", team: "home", label: "2", start: { x: 46.5, y: 65 }, facing: 315 },
-      { id: "home-6", team: "home", label: "6", start: { x: 34, y: 65.5 }, facing: 0 },
-      { id: "away-9", team: "away", label: "9", start: { x: 30, y: 68 }, facing: 160 },
-      { id: "away-10", team: "away", label: "10", start: { x: 38, y: 68 }, facing: 200 },
-      { id: "away-7", team: "away", label: "7", start: { x: 24.5, y: 63 }, facing: 190 },
-      { id: "away-11", team: "away", label: "11", start: { x: 43.5, y: 63 }, facing: 170 },
-      { id: "away-8", team: "away", label: "8", start: { x: 34, y: 62 }, facing: 180 },
-      // Middle zone (2v2 + J)
-      { id: "joker-1", team: "joker", label: "J", start: { x: 34, y: 52 }, facing: 180 },
-      { id: "home-8", team: "home", label: "8", start: { x: 26.5, y: 55 }, facing: 45 },
-      { id: "home-10", team: "home", label: "10", start: { x: 41.5, y: 49 }, facing: 315 },
-      { id: "away-4", team: "away", label: "4", start: { x: 29, y: 48.5 }, facing: 180 },
-      { id: "away-3", team: "away", label: "3", start: { x: 39, y: 55 }, facing: 180 },
-      // Top attacking zone (Away MV)
-      { id: "away-mv", team: "away", label: "MV", start: { x: 34, y: 29.5 }, facing: 180 },
+      // Bottom build-up zone (30 × 24 m, y: 57..81): Home MV + 5v5
+      { id: "home-mv", team: "home", label: "MV", start: { x: 34, y: 79.2 }, facing: 0 },
+      { id: "home-4", team: "home", label: "4", start: { x: 26, y: 74 }, facing: 0 },
+      { id: "home-3", team: "home", label: "3", start: { x: 42, y: 74 }, facing: 0 },
+      { id: "home-5", team: "home", label: "5", start: { x: 21.5, y: 65.5 }, facing: 45 },
+      { id: "home-2", team: "home", label: "2", start: { x: 46.5, y: 65.5 }, facing: 315 },
+      { id: "home-6", team: "home", label: "6", start: { x: 34, y: 67 }, facing: 0 },
+      { id: "away-9", team: "away", label: "9", start: { x: 30, y: 70.5 }, facing: 160 },
+      { id: "away-10", team: "away", label: "10", start: { x: 38, y: 70.5 }, facing: 200 },
+      { id: "away-7", team: "away", label: "7", start: { x: 24.5, y: 62.5 }, facing: 190 },
+      { id: "away-11", team: "away", label: "11", start: { x: 43.5, y: 62.5 }, facing: 170 },
+      { id: "away-8", team: "away", label: "8", start: { x: 34, y: 61.5 }, facing: 180 },
+      // Middle zone (30 × 10 m, y: 47..57): 2v2 + J
+      { id: "joker-1", team: "joker", label: "J", start: { x: 34, y: 52.5 }, facing: 180 },
+      { id: "home-8", team: "home", label: "8", start: { x: 25.5, y: 54 }, facing: 45 },
+      { id: "home-10", team: "home", label: "10", start: { x: 42.5, y: 51 }, facing: 315 },
+      { id: "away-4", team: "away", label: "4", start: { x: 28.5, y: 50.5 }, facing: 180 },
+      { id: "away-3", team: "away", label: "3", start: { x: 39.5, y: 54.5 }, facing: 180 },
+      // Top attacking zone (30 × 24 m, y: 23..47): Away MV
+      { id: "away-mv", team: "away", label: "MV", start: { x: 34, y: 26.8 }, facing: 180 },
     ],
     phases: [
       {
         id: "setup",
         moves: {},
         balls: [
-          { type: "attached", playerId: "home-mv", offset: { x: 0, y: -1.1 } },
+          { type: "attached", playerId: "home-mv", offset: { x: 0, y: -1.0 } },
         ],
         annotations: [
           {

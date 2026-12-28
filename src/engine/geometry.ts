@@ -116,11 +116,12 @@ export function miniGoalCorners(goal: {
 
 /**
  * Scales visual primitives proportionally for compact drill grids:
- * returns 1.0 when min(width, height) >= 36 m and scales linearly down to 0.55 at 10 m.
+ * returns 1.0 when min(width, height) >= 56 m (full/half match tactics)
+ * and scales linearly down to 0.45 at 10 m so players fit smaller drill pitches cleanly.
  */
 export function computeVisualScale(viewBox: CameraBox): number {
   const minDim = Math.min(viewBox.width, viewBox.height);
-  return clamp(0.55 + ((minDim - 10) / 26) * 0.45, 0.55, 1.0);
+  return clamp(0.45 + ((minDim - 10) / 46) * 0.55, 0.45, 1.0);
 }
 
 function fmtCoord(n: number): string {

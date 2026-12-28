@@ -166,18 +166,20 @@ describe("geometry utilities", () => {
     expect(g270[2].y).toBeCloseTo(9);
   });
 
-  it("computes visual scale linearly between 10 m and 36 m", () => {
+  it("computes visual scale linearly between 10 m and 56 m", () => {
     expect(computeVisualScale({ x: 0, y: 0, width: 68, height: 105 })).toBe(1);
     expect(computeVisualScale({ x: 0, y: 0, width: 68, height: 56 })).toBe(1);
-    expect(computeVisualScale({ x: 0, y: 0, width: 36, height: 40 })).toBe(1);
+    expect(computeVisualScale({ x: 0, y: 0, width: 36, height: 64 })).toBeCloseTo(
+      0.45 + ((36 - 10) / 46) * 0.55
+    );
     expect(computeVisualScale({ x: 0, y: 0, width: 20, height: 15 })).toBeCloseTo(
-      0.55 + ((15 - 10) / 26) * 0.45
+      0.45 + ((15 - 10) / 46) * 0.55
     );
     expect(computeVisualScale({ x: 0, y: 0, width: 10, height: 10 })).toBeCloseTo(
-      0.55
+      0.45
     );
     expect(computeVisualScale({ x: 0, y: 0, width: 6, height: 8 })).toBeCloseTo(
-      0.55
+      0.45
     );
   });
 
