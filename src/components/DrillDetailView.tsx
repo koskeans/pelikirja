@@ -1,4 +1,4 @@
-import { For, Show, createMemo, createSignal } from "solid-js";
+import { For, Show, createMemo, createSignal, onCleanup } from "solid-js";
 import type { Drill } from "../schema/drill";
 import { DRILLS_BY_ID } from "../data/drills";
 import {
@@ -26,6 +26,27 @@ function DrillCard(props: DrillCardProps) {
   const ctrl = createPlaybackController(props.drill.diagram);
   const [showGrid, setShowGrid] = createSignal(false);
   const [showLegend, setShowLegend] = createSignal(false);
+
+  let restoreTitle: (() => void) | undefined;
+
+  const handlePrint = () => {
+    if (typeof window === "undefined") return;
+    const prevTitle = document.title;
+    const cleanup = () => {
+      document.title = prevTitle;
+      window.removeEventListener("afterprint", cleanup);
+      restoreTitle = undefined;
+    };
+    restoreTitle?.();
+    document.title = `${props.drill.title} — Pelikirja`;
+    restoreTitle = cleanup;
+    window.addEventListener("afterprint", cleanup);
+    window.print();
+  };
+
+  onCleanup(() => {
+    restoreTitle?.();
+  });
 
   const frame = createMemo(() =>
     diagramStateAt(props.drill.diagram, ctrl.phaseIndex(), ctrl.progress(), true)
@@ -97,6 +118,30 @@ function DrillCard(props: DrillCardProps) {
               Grid
             </button>
           </Show>
+          <button
+            type="button"
+            class="print-btn"
+            data-testid="btn-drill-print"
+            aria-label="Tulosta tai tallenna PDF"
+            onClick={handlePrint}
+          >
+            <svg
+              viewBox="0 0 20 20"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 7V3h10v4" />
+              <rect x="3" y="7" width="14" height="7" rx="1.5" />
+              <path d="M5.5 11.5h9V17h-9z" />
+            </svg>
+            <span>PDF</span>
+          </button>
           <button
             type="button"
             class={`legend-toggle-btn ${showLegend() ? "ctrl-active" : ""}`}
@@ -192,6 +237,12 @@ function DrillCard(props: DrillCardProps) {
             frame={frame}
             showGrid={showGrid}
           />
+          <div class="drill-print-legend" data-testid="drill-print-legend">
+            <span>— Syöttö</span>
+            <span>- - Juoksu</span>
+            <span>~ Kuljetus</span>
+            <span>J = Jokeri</span>
+          </div>
           <Show when={isMultiPhase()}>
             <div class="drill-playback-stack">
               <CalloutBand
@@ -209,11 +260,23 @@ function DrillCard(props: DrillCardProps) {
                 onPrimaryAction={ctrl.togglePlay}
               />
             </div>
+            <div class="drill-print-phases" data-testid="drill-print-phases">
+              <div class="drill-print-phases-title">Vaiheet</div>
+              <ol class="drill-print-phases-list">
+                <For each={props.drill.diagram.phases}>
+                  {(phase) => (
+                    <li>
+                      <strong>{phase.title}:</strong> {phase.instruction}
+                    </li>
+                  )}
+                </For>
+              </ol>
+            </div>
           </Show>
         </section>
 
         {/* 3. Coaching key points & learning objective */}
-        <section class="drill-section-card drill-section-accent">
+        <section class="drill-section-card drill-section-accent drill-area-coaching">
           <h2 class="drill-section-heading">
             Opetettavat avainasiat ja oppimistavoite
           </h2>
@@ -226,7 +289,7 @@ function DrillCard(props: DrillCardProps) {
         </section>
 
         {/* 4. Drill flow */}
-        <section class="drill-section-card">
+        <section class="drill-section-card drill-area-flow">
           <h2 class="drill-section-heading">Harjoitteen kulku</h2>
           <ol class="drill-flow-list">
             <For each={props.drill.flow}>{(step) => <li>{step}</li>}</For>
@@ -234,7 +297,7 @@ function DrillCard(props: DrillCardProps) {
         </section>
 
         {/* 5. Setup & equipment */}
-        <section class="drill-section-card">
+        <section class="drill-section-card drill-area-setup">
           <h2 class="drill-section-heading">Järjestelyt ja välineet</h2>
           <dl class="drill-setup-grid">
             <div class="drill-setup-item">
@@ -278,7 +341,7 @@ function DrillCard(props: DrillCardProps) {
             props.drill.progressions.length > 0
           }
         >
-          <section class="drill-section-card">
+          <section class="drill-section-card drill-area-variations">
             <h2 class="drill-section-heading">
               Poissaolot, pelaajamäärävariaatiot ja progressiot
             </h2>

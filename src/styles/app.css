@@ -836,9 +836,43 @@ body,
 }
 
 .top-bar-sublabel {
+  display: block;
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.print-btn {
+  min-height: 32px;
+  padding: 0 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface-2);
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
+.print-btn:hover {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.print-btn:active {
+  transform: scale(0.97);
+}
+
+.drill-print-legend,
+.drill-print-phases {
+  display: none;
 }
 
 .legend-toggle-btn {
@@ -1142,4 +1176,288 @@ body,
   border-radius: 0.3rem;
   background: var(--bg-surface-2);
   color: var(--accent);
+}
+
+/* Printable A4 Drill Sheet (@media print) */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  html,
+  body,
+  #root {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .drill-detail-shell {
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #111827;
+  }
+
+  .drill-detail-shell .top-bar,
+  .drill-playback-stack,
+  .drill-legend {
+    display: none !important;
+  }
+
+  .drill-detail-body {
+    display: grid;
+    grid-template-columns: 0.96fr 1.04fr;
+    grid-template-areas:
+      "header header"
+      "diagram coaching"
+      "setup flow"
+      "variations variations";
+    gap: 3.5mm;
+    padding: 0;
+    align-items: start;
+  }
+
+  .drill-header-card {
+    grid-area: header;
+    gap: 1.8mm;
+    padding-bottom: 2.5mm;
+    border-bottom: 1.5px solid #0f3d22;
+  }
+
+  .drill-archived-banner {
+    background: #fef3c7;
+    border-color: #d97706;
+    color: #92400e;
+    font-size: 8pt;
+    padding: 1.5mm 2.5mm;
+  }
+
+  .drill-row-badges {
+    gap: 1.5mm;
+  }
+
+  .drill-badge {
+    font-size: 7.2pt;
+    padding: 0.5mm 2mm;
+  }
+
+  .drill-badge-theme {
+    background: #e6f4ec;
+    border-color: #155e34;
+    color: #0f3d22;
+  }
+
+  .drill-badge-secondary {
+    background: #f3f4f6;
+    border-color: #d1d5db;
+    color: #374151;
+  }
+
+  .drill-badge-category {
+    background: #f9fafb;
+    border-color: #9ca3af;
+    color: #111827;
+  }
+
+  .drill-detail-title {
+    font-size: 13.5pt;
+    line-height: 1.2;
+    color: #0a0b0d;
+  }
+
+  .drill-meta-chips {
+    gap: 1.8mm;
+  }
+
+  .drill-meta-chip {
+    background: #f3f4f6;
+    border-color: #d1d5db;
+    color: #111827;
+    font-size: 8pt;
+    padding: 0.7mm 2.2mm;
+  }
+
+  .drill-diagram-slot {
+    grid-area: diagram;
+    background: #ffffff;
+    border: 1px solid #d1d5db;
+    border-radius: 2mm;
+    padding: 1.5mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .drill-detail-shell .pitch-wrapper {
+    padding: 0;
+    background: #ffffff;
+  }
+
+  .drill-detail-shell .pitch-svg {
+    width: 100%;
+    height: auto;
+    max-height: 108mm;
+    border-radius: 1.5mm;
+    box-shadow: none;
+  }
+
+  .drill-print-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.5mm 3.5mm;
+    margin-top: 1.5mm;
+    padding-top: 1.2mm;
+    border-top: 1px solid #e5e7eb;
+    font-size: 7.2pt;
+    font-weight: 600;
+    color: #374151;
+  }
+
+  .drill-print-phases {
+    display: block;
+    margin-top: 2mm;
+    padding-top: 1.8mm;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  .drill-print-phases-title {
+    font-size: 7.5pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #0f3d22;
+    margin-bottom: 1mm;
+  }
+
+  .drill-print-phases-list {
+    margin: 0;
+    padding-left: 4mm;
+    display: flex;
+    flex-direction: column;
+    gap: 1mm;
+    font-size: 7.8pt;
+    line-height: 1.32;
+    color: #1f2937;
+  }
+
+  .drill-area-coaching {
+    grid-area: coaching;
+  }
+
+  .drill-area-flow {
+    grid-area: flow;
+  }
+
+  .drill-area-setup {
+    grid-area: setup;
+  }
+
+  .drill-area-variations {
+    grid-area: variations;
+  }
+
+  .drill-section-card {
+    padding: 2.8mm 3.2mm;
+    border-radius: 2mm;
+    background: #ffffff;
+    border: 1px solid #d1d5db;
+    gap: 1.6mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .drill-section-accent {
+    background: #f4faf6;
+    border-color: #86b99c;
+    border-left: 3px solid #0f3d22;
+  }
+
+  .drill-section-heading {
+    font-size: 7.6pt;
+    color: #0f3d22;
+    letter-spacing: 0.05em;
+  }
+
+  .drill-subheading {
+    font-size: 7.8pt;
+    color: #111827;
+    margin-bottom: 1mm;
+  }
+
+  .drill-objective-text {
+    font-size: 8.6pt;
+    line-height: 1.35;
+    color: #111827;
+    font-weight: 600;
+  }
+
+  .drill-bullet-list,
+  .drill-flow-list {
+    padding-left: 4.2mm;
+    gap: 1.1mm;
+    font-size: 8.2pt;
+    line-height: 1.34;
+    color: #1f2937;
+  }
+
+  .drill-setup-grid {
+    gap: 1.8mm;
+  }
+
+  .drill-setup-item {
+    padding: 1.5mm 2mm;
+    border-radius: 1.5mm;
+    background: #f9fafb;
+    border-color: #e5e7eb;
+  }
+
+  .drill-setup-item dt {
+    font-size: 6.6pt;
+    color: #4b5563;
+  }
+
+  .drill-setup-item dd {
+    font-size: 8pt;
+    color: #111827;
+  }
+
+  .drill-sub-block {
+    padding-top: 1.5mm;
+    border-top-color: #e5e7eb;
+  }
+
+  .drill-absence-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.8mm;
+  }
+
+  .drill-absence-card {
+    padding: 1.8mm 2.2mm;
+    border-radius: 1.5mm;
+    background: #f9fafb;
+    border-color: #e5e7eb;
+    gap: 0.6mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .drill-absence-count {
+    font-size: 7.8pt;
+    color: #0f3d22;
+  }
+
+  .drill-absence-text {
+    font-size: 7.9pt;
+    line-height: 1.32;
+    color: #1f2937;
+  }
 }

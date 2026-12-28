@@ -154,6 +154,15 @@ test.describe("Pelikirja mobile portrait smoke test", () => {
     await page.getByTestId("drill-legend-toggle").click();
     await expect(page.getByTestId("drill-legend")).toHaveCount(0);
 
+    // Print / PDF button is present and @media print switches to clean A4 layout
+    await expect(page.getByTestId("btn-drill-print")).toBeVisible();
+    await expect(page.getByTestId("drill-print-legend")).toBeHidden();
+    await page.emulateMedia({ media: "print" });
+    await expect(page.getByTestId("btn-drill-print")).toBeHidden();
+    await expect(page.getByTestId("drill-print-legend")).toBeVisible();
+    await expect(staticSvg).toBeVisible();
+    await page.emulateMedia({ media: "screen" });
+
     // Back navigates to #/drills library (never #/)
     await page.getByTestId("btn-back").click();
     await expect(page.getByTestId("drill-library-view")).toBeVisible();
@@ -211,6 +220,13 @@ test.describe("Pelikirja mobile portrait smoke test", () => {
       return false;
     });
     expect(multiHasNaN).toBe(false);
+
+    // Multi-phase print layout shows all phase descriptions and hides playback controls
+    await expect(page.getByTestId("drill-print-phases")).toBeHidden();
+    await page.emulateMedia({ media: "print" });
+    await expect(page.getByTestId("playback-controls")).toBeHidden();
+    await expect(page.getByTestId("drill-print-phases")).toBeVisible();
+    await page.emulateMedia({ media: "screen" });
 
     // Unknown and malformed drill URLs render inline not-found state without uncaught errors
     await page.goto("./#/drills/nonexistent-drill");
