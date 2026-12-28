@@ -5,24 +5,47 @@ import { THEMES_BY_ID } from "./data/themes";
 export type Route =
   | { kind: "home" }
   | { kind: "theme"; id: string }
-  | { kind: "tactic"; id: string };
+  | { kind: "tactic"; id: string }
+  | { kind: "drills" }
+  | { kind: "drill"; id: string };
+
+function safeDecode(segment: string): string | null {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return null;
+  }
+}
 
 export function parseHash(hash: string): Route {
   const cleaned = hash.replace(/^#/, "");
+
+  if (/^\/drills\/?$/.test(cleaned)) {
+    return { kind: "drills" };
+  }
+
+  const drillMatch = /^\/drills\/([^/]+)$/.exec(cleaned);
+  if (drillMatch) {
+    const rawSegment = drillMatch[1];
+    return { kind: "drill", id: safeDecode(rawSegment) ?? rawSegment };
+  }
+
   const tacticMatch = /^\/tactic\/([^/]+)$/.exec(cleaned);
   if (tacticMatch) {
-    const id = decodeURIComponent(tacticMatch[1]);
-    if (TACTICS_BY_ID[id]) {
+    const id = safeDecode(tacticMatch[1]);
+    if (id && TACTICS_BY_ID[id]) {
       return { kind: "tactic", id };
     }
   }
+
   const themeMatch = /^\/theme\/([^/]+)$/.exec(cleaned);
   if (themeMatch) {
-    const id = decodeURIComponent(themeMatch[1]);
-    if (THEMES_BY_ID[id]) {
+    const id = safeDecode(themeMatch[1]);
+    if (id && THEMES_BY_ID[id]) {
       return { kind: "theme", id };
     }
   }
+
   return { kind: "home" };
 }
 
@@ -48,5 +71,20 @@ export function createHashRouter() {
     window.location.hash = `#/tactic/${encodeURIComponent(id)}`;
   };
 
-  return { route, navigateHome, navigateToTheme, navigateToTactic };
+  const navigateToDrills = () => {
+    window.location.hash = "#/drills";
+  };
+
+  const navigateToDrill = (id: string) => {
+    window.location.hash = `#/drills/${encodeURIComponent(id)}`;
+  };
+
+  return {
+    route,
+    navigateHome,
+    navigateToTheme,
+    navigateToTactic,
+    navigateToDrills,
+    navigateToDrill,
+  };
 }

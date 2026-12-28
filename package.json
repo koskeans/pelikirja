@@ -9,6 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "sync:drills": "node scripts/sync-drill-catalog.mjs",
     "test": "vitest run --coverage",
     "test:e2e": "playwright test"
   },

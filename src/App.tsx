@@ -1,9 +1,11 @@
 import {
   ErrorBoundary,
   Match,
+  Suspense,
   Switch,
   createEffect,
   createMemo,
+  lazy,
 } from "solid-js";
 import { TACTICS_BY_ID } from "./data/tactics";
 import { THEMES_BY_ID, getThemeForTactic } from "./data/themes";
@@ -13,9 +15,27 @@ import { TacticPlayerView } from "./components/TacticPlayerView";
 import { ThemeDetailView } from "./components/ThemeDetailView";
 import { ThemeListView } from "./components/ThemeListView";
 
+const DrillLibraryView = lazy(() =>
+  import("./components/DrillLibraryView").then((m) => ({
+    default: m.DrillLibraryView,
+  }))
+);
+
+const DrillDetailView = lazy(() =>
+  import("./components/DrillDetailView").then((m) => ({
+    default: m.DrillDetailView,
+  }))
+);
+
 export function App() {
-  const { route, navigateHome, navigateToTheme, navigateToTactic } =
-    createHashRouter();
+  const {
+    route,
+    navigateHome,
+    navigateToTheme,
+    navigateToTactic,
+    navigateToDrills,
+    navigateToDrill,
+  } = createHashRouter();
   const seenStore = createSeenTacticsStore();
 
   const activeTactic = createMemo(() => {
@@ -26,6 +46,11 @@ export function App() {
   const activeTheme = createMemo(() => {
     const r = route();
     return r.kind === "theme" ? THEMES_BY_ID[r.id] : undefined;
+  });
+
+  const activeDrillId = createMemo(() => {
+    const r = route();
+    return r.kind === "drill" ? r.id : undefined;
   });
 
   createEffect(() => {
@@ -51,41 +76,54 @@ export function App() {
         </main>
       )}
     >
-      <Switch
-        fallback={
-          <ThemeListView
-            onSelectTheme={navigateToTheme}
-            countUnseen={seenStore.countUnseen}
-          />
-        }
-      >
-        <Match when={activeTactic()} keyed>
-          {(tactic) => {
-            const parentTheme = getThemeForTactic(tactic.id);
-            return (
-              <TacticPlayerView
-                tactic={tactic}
-                backLabel={parentTheme ? "Takaisin" : "Teemat"}
-                onBack={() =>
-                  parentTheme
-                    ? navigateToTheme(parentTheme.id)
-                    : navigateHome()
-                }
-              />
-            );
-          }}
-        </Match>
-        <Match when={activeTheme()} keyed>
-          {(theme) => (
-            <ThemeDetailView
-              theme={theme}
-              isSeen={seenStore.isSeen}
-              onBack={navigateHome}
-              onSelectTactic={navigateToTactic}
+      <Suspense fallback={<main class="loading-shell">Ladataan...</main>}>
+        <Switch
+          fallback={
+            <ThemeListView
+              onSelectTheme={navigateToTheme}
+              countUnseen={seenStore.countUnseen}
             />
-          )}
-        </Match>
-      </Switch>
+          }
+        >
+          <Match when={route().kind === "drills"}>
+            <DrillLibraryView onSelectDrill={navigateToDrill} />
+          </Match>
+          <Match when={activeDrillId()} keyed>
+            {(drillId) => (
+              <DrillDetailView
+                drillId={drillId}
+                onBackToLibrary={navigateToDrills}
+              />
+            )}
+          </Match>
+          <Match when={activeTactic()} keyed>
+            {(tactic) => {
+              const parentTheme = getThemeForTactic(tactic.id);
+              return (
+                <TacticPlayerView
+                  tactic={tactic}
+                  backLabel={parentTheme ? "Takaisin" : "Teemat"}
+                  onBack={() =>
+                    parentTheme
+                      ? navigateToTheme(parentTheme.id)
+                      : navigateHome()
+                  }
+                />
+              );
+            }}
+          </Match>
+          <Match when={activeTheme()} keyed>
+            {(theme) => (
+              <ThemeDetailView
+                theme={theme}
+                isSeen={seenStore.isSeen}
+                onBack={navigateHome}
+                onSelectTactic={navigateToTactic}
+              />
+            )}
+          </Match>
+        </Switch>
+      </Suspense>
     </ErrorBoundary>
   );
 }

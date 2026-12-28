@@ -1,0 +1,67 @@
+[
+  {
+    "id": "cone-activation-pairs",
+    "title": "Tötsäaktivointi pareittain",
+    "themeId": "warmup",
+    "secondaryThemes": [],
+    "category": "warmup",
+    "status": "active",
+    "minPlayers": 6,
+    "idealPlayers": 12,
+    "maxPlayers": 20,
+    "dimensionsLabel": "16 × 14 m",
+    "animated": false,
+    "objective": "Valmistaa jalat, suunnanmuutokset ja jatkuva skannaus peliasentoon ennen pallollista päävaihetta."
+  },
+  {
+    "id": "passing-circuit-diamond-double",
+    "title": "Timanttisyöttökierto kahdella pallolla",
+    "themeId": "passing",
+    "secondaryThemes": [
+      "pocket-play",
+      "progression"
+    ],
+    "category": "passing-circuit",
+    "status": "active",
+    "minPlayers": 8,
+    "idealPlayers": 12,
+    "maxPlayers": 18,
+    "dimensionsLabel": "24 × 24 m timantti",
+    "animated": true,
+    "objective": "Harjoitella kahden pallon rytmissä käyttöpalloa taskuun, yhden kosketuksen seinää kolmannelle pelaajalle ja kaarevaa kuljetusta seuraavalle asemalle."
+  },
+  {
+    "id": "rondo-4v4-plus-4",
+    "title": "Rondo 4v4 + 4 jokeria (taskut ja kolmas pelaaja)",
+    "themeId": "pocket-play",
+    "secondaryThemes": [
+      "superiority-concepts",
+      "transitions"
+    ],
+    "category": "rondo",
+    "status": "active",
+    "minPlayers": 10,
+    "idealPlayers": 12,
+    "maxPlayers": 14,
+    "dimensionsLabel": "20 × 16 m",
+    "animated": false,
+    "objective": "Harjoitella määrällisen ja positionaalisen edun hyödyntämistä, jatkuvaa skannausta sekä kolmannen pelaajan käyttöä ahtaassa taskussa."
+  },
+  {
+    "id": "ssg-5v3-plus-jokers",
+    "title": "Pienpeli 5v3 + reunajokerit (tilanteenvaihdot)",
+    "themeId": "transitions",
+    "secondaryThemes": [
+      "superiority-concepts",
+      "progression"
+    ],
+    "category": "ssg",
+    "status": "active",
+    "minPlayers": 10,
+    "idealPlayers": 12,
+    "maxPlayers": 16,
+    "dimensionsLabel": "24 × 24 m (+ pienmaalit)",
+    "animated": true,
+    "objective": "Yhdistää ylivoimalla eteneminen keskustan ja välikaistojen kautta välittömään 5 sekunnin vastaprässiin ja nopeaan riistohyökkäykseen pienmaaleihin."
+  }
+]

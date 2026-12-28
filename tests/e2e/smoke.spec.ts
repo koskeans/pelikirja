@@ -14,6 +14,9 @@ test.describe("Pelikirja mobile portrait smoke test", () => {
 
     await page.goto("./");
     await expect(page.getByTestId("home-view")).toBeVisible();
+    // Player home view must contain zero Drill Library links
+    await expect(page.locator('a[href*="drills"], [data-testid*="drill"]')).toHaveCount(0);
+
     await expect(page.getByTestId("theme-card-high-press")).toBeVisible();
     await expect(page.getByTestId("theme-card-build-up")).toBeVisible();
     await expect(page.getByTestId("theme-card-pocket-play")).toBeVisible();
@@ -115,5 +118,110 @@ test.describe("Pelikirja mobile portrait smoke test", () => {
 
     await page.goto("./#/tactic/does-not-exist");
     await expect(page.getByTestId("home-view")).toBeVisible();
+  });
+
+  test("browses, filters, and renders static and multi-phase drills without mutating seenTactics", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") errors.push(msg.text());
+    });
+    page.on("pageerror", (err) => {
+      errors.push(String(err));
+    });
+
+    // Open a drill directly and confirm seenTactics localStorage stays untouched
+    await page.goto("./#/drills/rondo-4v4-plus-4");
+    await expect(page.getByTestId("drill-detail-view")).toBeVisible();
+    const seenAfterDrill = await page.evaluate(() =>
+      window.localStorage.getItem("pelikirja:seen-tactics:v1")
+    );
+    expect(seenAfterDrill).toBeNull();
+
+    // 1-phase static drill omits CalloutBand and PlaybackControls, renders SVG cleanly, and toggles legend
+    const staticSvg = page.getByTestId("pitch-svg");
+    await expect(staticSvg).toBeVisible();
+    const staticBox = await staticSvg.boundingBox();
+    expect(staticBox).not.toBeNull();
+    expect(staticBox!.height).toBeGreaterThanOrEqual(180);
+    await expect(page.getByTestId("callout-band")).toHaveCount(0);
+    await expect(page.getByTestId("playback-controls")).toHaveCount(0);
+
+    await expect(page.getByTestId("drill-legend")).toHaveCount(0);
+    await page.getByTestId("drill-legend-toggle").click();
+    await expect(page.getByTestId("drill-legend")).toBeVisible();
+    await page.getByTestId("drill-legend-toggle").click();
+    await expect(page.getByTestId("drill-legend")).toHaveCount(0);
+
+    // Back navigates to #/drills library (never #/)
+    await page.getByTestId("btn-back").click();
+    await expect(page.getByTestId("drill-library-view")).toBeVisible();
+    await expect(page.getByTestId("drill-card-cone-activation-pairs")).toBeVisible();
+    await expect(page.getByTestId("drill-card-rondo-4v4-plus-4")).toBeVisible();
+    await expect(page.getByTestId("drill-card-ssg-5v3-plus-jokers")).toBeVisible();
+    await expect(page.getByTestId("drill-card-passing-circuit-diamond-double")).toBeVisible();
+
+    // Filter by secondary theme
+    await page.getByTestId("drill-filter-theme").selectOption("superiority-concepts");
+    await expect(page.getByTestId("drill-card-rondo-4v4-plus-4")).toBeVisible();
+    await expect(page.getByTestId("drill-card-ssg-5v3-plus-jokers")).toBeVisible();
+    await expect(page.getByTestId("drill-card-cone-activation-pairs")).toHaveCount(0);
+
+    // Reset and filter by headcount + keyword
+    await page.getByTestId("drill-filter-reset").click();
+    await page.getByTestId("drill-filter-players").fill("18");
+    await expect(page.getByTestId("drill-card-cone-activation-pairs")).toBeVisible();
+    await expect(page.getByTestId("drill-card-passing-circuit-diamond-double")).toBeVisible();
+    await expect(page.getByTestId("drill-card-rondo-4v4-plus-4")).toHaveCount(0);
+
+    await page.getByTestId("drill-filter-search").fill("timantti");
+    await expect(page.getByTestId("drill-card-passing-circuit-diamond-double")).toBeVisible();
+    await expect(page.getByTestId("drill-card-cone-activation-pairs")).toHaveCount(0);
+
+    // Open multi-phase 2-ball passing circuit
+    await page.getByTestId("drill-card-passing-circuit-diamond-double").click();
+    await expect(page.getByTestId("drill-detail-view")).toBeVisible();
+    await expect(page.getByTestId("callout-band")).toBeVisible();
+    await expect(page.getByTestId("playback-controls")).toBeVisible();
+    await expect(page.getByTestId("phase-counter")).toHaveText("1 / 3");
+    await expect(page.getByTestId("ball")).toBeVisible();
+    await expect(page.getByTestId("ball-1")).toBeVisible();
+
+    await page.getByTestId("btn-play").click();
+    await expect(page.getByTestId("btn-play")).toContainText("Seuraava", {
+      timeout: 5000,
+    });
+    await page.getByTestId("btn-play").click();
+    await expect(page.getByTestId("phase-counter")).toHaveText("2 / 3");
+    await expect(page.getByTestId("btn-play")).toContainText("Seuraava", {
+      timeout: 5000,
+    });
+    await page.getByTestId("btn-play").click();
+    await expect(page.getByTestId("phase-counter")).toHaveText("3 / 3");
+
+    const multiHasNaN = await page.getByTestId("pitch-svg").evaluate((el) => {
+      const nodes = el.querySelectorAll("[transform], line, path, circle");
+      for (const node of nodes) {
+        for (const attr of ["transform", "x1", "y1", "x2", "y2", "cx", "cy", "d"]) {
+          const val = node.getAttribute(attr);
+          if (val && val.includes("NaN")) return true;
+        }
+      }
+      return false;
+    });
+    expect(multiHasNaN).toBe(false);
+
+    // Unknown and malformed drill URLs render inline not-found state without uncaught errors
+    await page.goto("./#/drills/nonexistent-drill");
+    await expect(page.getByTestId("drill-not-found")).toBeVisible();
+    await expect(page.getByTestId("drill-not-found")).toContainText("nonexistent-drill");
+    await page.getByTestId("btn-not-found-library").click();
+    await expect(page.getByTestId("drill-library-view")).toBeVisible();
+
+    await page.goto("./#/drills/%E0%A4%A");
+    await expect(page.getByTestId("drill-not-found")).toBeVisible();
+
+    expect(errors).toEqual([]);
   });
 });
