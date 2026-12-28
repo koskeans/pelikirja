@@ -1,86 +1,94 @@
 # Pelikirja — Coaching Skills & Drill Library
 
 *   **Author:** koskeans
-*   **Status:** Proposed
+*   **Status:** Approved
 *   **Date:** 2026-12-28
 
 --------------------------------------------------------------------------------
 
 ## Overview
 
-Pelikirja is a public, portrait-first static web application on GitHub Pages that currently serves 15-year-old football players as a mobile tactical playbook (`11` match tactics across `4` themes).
+Pelikirja is a public, portrait-first static web application on GitHub Pages that serves 15-year-old football players as a mobile tactical playbook (`11` match tactics across `4` themes).
 
-This design extends Pelikirja along **two separated tracks** that work together to fix coaching preparation and on-pitch execution while keeping the player-facing playbook clean and privacy-safe:
+This design extends Pelikirja along **two separate tracks** to solve weekly planning and pitch-side drill execution without adding coach-only screens to the player playbook:
 
-1.  **Track 1 — Local, club-agnostic AI coaching skills (shipped first):** Opinionated AI skills under `.agents/skills/` grounded in the team's `game-principles` and `football-dictionary`. They audit a coach's private local season and period plans, structure progressive weekly steps with touchline-observable learning cues, and generate self-contained WhatsApp-ready training session plans linking to Pelikirja drills. No season plans, period plans, club names, or schedules are ever committed to the public repository.
-2.  **Track 2 — Public, unauthenticated Drill Library (shipped second):** A coach-oriented Drill Library (`#/drills`, `#/drills/<id>`) isolated from the main player navigation (`#/`). Instead of repeating a bloated 300-drill archive where half the entries are near-duplicates and go unused, this library targets a curated set of roughly **30–100 high-quality canonical drills**, where player-count adaptations, progressions, and variations live inside each drill. Each mobile drill card leads with structured pitch-side coaching information paired with a shared metric SVG diagram engine supporting both 1-phase static setups and optional multi-phase step/animated sequences.
+1.  **Track 1 — Local, club-agnostic AI coaching skills (shipped first):** Structured AI skills under `.agents/skills/` referencing `game-principles` and `football-dictionary`. They audit a coach's private local season and period plans, define progressive weekly steps with observable on-pitch cues, and generate Finnish WhatsApp session plans linking to Pelikirja drills. No season plans, period plans, club names, or schedules are committed to the public repository.
+2.  **Track 2 — Public, unauthenticated Drill Library (shipped second):** A coach-oriented Drill Library (`#/drills`, `#/drills/<id>`) isolated from player navigation (`#/`). Rather than importing an unmaintained 300-drill archive where half the entries are near-duplicates, the library targets a curated set of roughly **30–100 canonical drills**, with player-count adaptations, progressions, and variations defined inside each drill. Each mobile drill card pairs structured pitch-side coaching fields with a shared metric SVG diagram engine supporting both 1-phase static setups and optional multi-phase step/animated sequences.
 
-Both tracks belong in one design because they validate each other: Track 1's AI skills enforce coaching quality and deduplication when authoring or selecting drills, while Track 2 provides the permanent, mobile-readable drill cards that make Track 1's WhatsApp session plans executable by any coach on the pitch.
+Both tracks share a generated JSON drill catalog contract: Track 1 skills check drills against `game-principles` and deduplication rules, while Track 2 hosts mobile-readable drill cards that make Track 1's WhatsApp session plans executable by any coach on the pitch.
 
 ## The Problem
 
-Weekly coaching preparation and on-pitch delivery currently break down in two places:
+Weekly coaching preparation and pitch-side delivery break down in two places:
 
-1.  **Period progression is invisible and unverified:** Training plans are built manually in Excel as a single weekly template per 8–15 week period and adapted ad-hoc in WhatsApp. Because goals stay broad and lack weekly progression or touchline-observable cues, the coaching staff reaches the end of a period without clear evidence that players learned the theme before moving to the next period.
-2.  **Drills live in coaches' heads instead of executable cards:** Drills are sparsely described — often missing learning objectives, coaching key points, setup dimensions, and adjustments for last-minute absences or injuries. When the head coach is away or an assistant coach runs a station, executing the planned drill accurately is hard. Earlier off-the-shelf drill tools accumulated roughly 300 entries over 5–6 years, with about half abandoned because near-duplicate variations bloated the list and static diagrams with 15–20 crossing arrows were unreadable for complex passing circuits.
+1.  **Period progression is invisible and unverified:** Training plans are built manually in Excel as one static weekly template per 8–15 week period and adapted ad-hoc in WhatsApp. Broad goals without weekly progression or observable on-pitch cues leave coaches at the end of a period without clear evidence that players learned the theme before moving on.
+2.  **Drills are undocumented:** Drills often omit learning objectives, coaching key points, setup dimensions, and adjustments for last-minute absences or injuries. When the head coach is absent or an assistant coach runs a station, executing the planned drill accurately is hard. Earlier drawing tools accumulated roughly 300 entries over 5–6 years (about half abandoned due to near-duplicates), and static diagrams with 15–20 overlapping arrows were hard to read for multi-step passing circuits.
 
-**Proposed Solution:** Keep private season/period plans local and process them through club-agnostic AI coaching skills (Track 1) that audit plans against `game-principles`, generate progressive weekly steps and self-contained WhatsApp session plans, and curate drills into a public, route-isolated Drill Library inside Pelikirja (Track 2) backed by a shared metric SVG diagram engine.
+**Proposed Solution:** Process private local season plans through club-agnostic AI coaching skills (Track 1) and publish curated, executable drills in a route-isolated Drill Library inside Pelikirja (Track 2) on top of the shared metric SVG diagram engine.
 
 ## Goals
 
-*   **Actionable local period and session planning (Track 1):** A coach can audit a local season or period plan against `game-principles`, break a period into progressive weekly steps with concrete touchline-observable cues, and generate a WhatsApp-ready session plan without committing any private club, player, or schedule data to git.
-*   **Pitch-side executable drill cards without the head coach (Track 2):** An assistant coach opening a `#/drills/<id>` link on a phone immediately sees, in clear priority order: (a) theme, (b) coaching key points and learning objective, (c) drill flow, (d) pitch dimensions and target player count, and (e) player-count/absence variations and progressions, paired with a clean diagram.
-*   **Curated canonical library (~30–100 drills) instead of duplicate bloat:** AI skills search a compact drill catalog before authoring and prefer adding a variation/progression to an existing drill over creating near-duplicates. Drills support `active` and `archived` status, with archived drills remaining permanently openable by direct URL so past WhatsApp session plans never break.
-*   **One diagram engine for both static setups and complex circuits:** Warmups, rondos, and small-sided games render as crisp 1-phase static diagrams (with no dead playback controls), while multi-step passing circuits use optional multi-phase stepping/animation on the same metric SVG engine to replace cluttered 20-arrow static drawings.
-*   **Zero degradation to the player playbook and privacy rules:** Players visiting `#/` download `0 KB` of Drill Library UI or data and see no drill clutter in their main theme navigation. Existing `1`–`11` tactic privacy rules stay untouched, and drills enforce a closed token-label allowlist plus automated leak checks in CI.
-*   **Phased, independently revertible rollout:** Track 1 planning skills and Finnish drill vocabulary land first and work immediately in plain text; Track 2 diagram primitives, `#/drills` routes, drill catalog, `create-drill` skill, and verified WhatsApp link wiring land cleanly on top.
+*   **Local period and session planning (Track 1):** A coach can audit a local season or period plan against `game-principles`, break a period into progressive weekly steps with observable on-pitch cues, and generate a WhatsApp session plan without committing private club, player, or schedule data to git.
+*   **Pitch-side executable drill cards (Track 2):** An assistant coach opening `#/drills/<id>` on a phone immediately sees, in order: (1) header with title, theme/category badges, and dimension/player-count metadata chips, (2) the metric SVG diagram, (3) coaching key points and learning objective, (4) drill flow, (5) full setup and equipment details, and (6) player-count/absence variations and progressions.
+*   **Curated canonical library (~30–100 drills):** AI skills inspect a generated drill catalog before authoring and prefer adding a variation or progression to an existing drill over creating near-duplicates. Drills support `active` and `archived` status; archived drills stay hidden from default browse results while remaining routable by direct URL as long as their ID stays in the deployed bundle.
+*   **Single diagram engine for static setups and passing circuits:** Warmups, rondos, and small-sided games (SSGs) render as 1-phase static diagrams without inactive playback controls, while multi-step passing circuits reuse the same metric SVG engine for optional multi-phase stepping and animation.
+*   **No bundle, UI, or privacy regression to the player playbook:** Players visiting `#/` download `0 KB` of Drill Library UI or data and see no drill links in their navigation. Existing `1`–`11` tactic privacy validation stays unchanged, and drills enforce a closed token-label allowlist plus automated leak checks in CI.
+*   **Phased rollout:** Track 1 planning skills and Finnish drill vocabulary ship first and work immediately in plain text; Track 2 diagram primitives, `#/drills` routes, generated catalog, and `create-drill` ship on top.
 
 ## Non-Goals
 
-*   **Web UI for season or period plans:** Season and period plans stay strictly local and private outside the public git repository and GitHub Pages site.
-*   **Web UI for training session templates (`harjoituspohjat`) in v1:** WhatsApp-ready session plans generated by Track 1 AI skills with direct links to Pelikirja drills are sufficient to start.
-*   **Bulk migration of 100–300 legacy drills:** The library grows organically with high-quality canonical drills rather than importing unvetted legacy archives.
-*   **Drag-and-drop visual editor, user authentication, backend server, or analytics:** Pelikirja stays a static, code-driven GitHub Pages application.
-*   **Offline Service Worker caching in v1:** Mitigated in v1 by making Track 1's WhatsApp session plan self-contained (brief dimensions, player split, and cues beside each drill URL) so weak pitch-side reception does not strand coaches.
-*   **Prerendered WhatsApp Open Graph preview cards per drill in v1.**
+*   **Web UI for season or period plans:** Season and period plans stay local and private outside the public repository and GitHub Pages site.
+*   **Web UI for training session templates (`harjoituspohjat`) in v1:** WhatsApp session plans generated by Track 1 skills with direct `#/drills/<id>` links cover weekly distribution in v1.
+*   **Bulk migration of 100–300 legacy drills:** The library grows incrementally with canonical drills that meet schema and coaching-field requirements rather than importing unvetted legacy archives.
+*   **Drag-and-drop visual editor, user authentication, backend server, or usage analytics:** Pelikirja remains a static, code-driven GitHub Pages application.
+*   **Offline Service Worker caching in v1:** Mitigated initially by including brief dimensions, player splits, and cues beside each URL in WhatsApp session text and by single-chunk drill loading once `#/drills` opens.
+*   **Prerendered WhatsApp Open Graph preview cards per drill in v1:** Static SPA routes share the site default preview; WhatsApp session text carries each drill's title and summary directly above its URL.
 
 ## Open Questions
 
-All open architectural questions identified during ideation have been resolved:
-
-*   **V1 SVG diagram primitives:** Support `0..N` animated balls per phase and curved Bézier wavy dribble arrows alongside static drill furniture (cones, marked rectangular zones with dimensions, mini-goals), 3rd/joker team color, strict allowlisted token labels, solid pass arrows, and dashed run arrows.
-*   **Coach mobile entry point:** Direct URL (`#/drills`, `#/drills/<id>`), browser bookmarks, and WhatsApp links only, with zero links added to the player home view (`ThemeListView.tsx`).
-*   **Mobile drill card hierarchy & absence variations:** Place the SVG diagram directly under the compact header (title, theme badge, quick dimension/player-count chips), followed by coaching key points and learning objective, drill flow, full setup details, and absence variations/progressions. Require at least one absence/player-count variation on all drill categories except `"warmup"`.
+None — all architectural questions identified during ideation have been resolved and incorporated into the Technical Plan.
 
 ## Critical User Journeys (CUJs)
 
 ### CUJ 1: Coach audits a local period plan and prepares a progressive weekly session (Track 1)
 
-*   **Given**: The coach has a local draft season or period plan stored outside tracked git paths (e.g., inside the gitignored `context/` directory or an external local folder) and wants to plan the next training week aligned with `game-principles`.
-*   **When**: The coach runs the local planning skill to review the current period plan, define progressive weekly steps with touchline-observable cues, and assemble tonight's training session for a specific expected headcount.
-*   **Then**: The skill flags tactical gaps or conflicts against `game-principles`, proposes concrete weekly progression criteria, queries the compact Drill Catalog to select matching active drills (preferring existing drills over inventing duplicates), verifies every referenced drill ID exists (warning if any new drill is unpushed), and outputs a concise, self-contained WhatsApp-ready session message in canonical Finnish coaching language with direct `#/drills/<id>` links. No private club, schedule, or player files are staged or committed to git.
+*   **Given:** The coach keeps a local draft season or period plan outside tracked git paths (inside the gitignored `context/` directory or an external local folder) and wants to plan the next training week aligned with `game-principles`.
+*   **When:** The coach invokes the local `plan-training` skill in an AI coding CLI to review the period plan, set progressive weekly cues, and assemble a session for a target player count.
+*   **Then:** The skill flags gaps or conflicts against `game-principles` and proposes concrete weekly progression cues. It reads the generated JSON drill catalog to select matching active drills, verifies every referenced drill ID exists (warning if a new drill has uncommitted or unpushed local changes), and outputs a Finnish WhatsApp session message with direct `#/drills/<id>` links. No private club, schedule, or player files are staged or committed to git.
 
 ### CUJ 2: Assistant coach runs a drill on the pitch and adapts to absences (Track 2)
 
-*   **Given**: The assistant coach received the WhatsApp session plan before training and stands on the pitch at 18:00 without the head coach present. Two players call in sick, changing available attendance from 14 to 12.
-*   **When**: The assistant coach taps a `#/drills/<id>` link from WhatsApp on their phone in portrait orientation.
-*   **Then**: The app loads the Drill Library route directly (without touching player `seenTactics` storage), displays the drill card with theme, coaching key points and learning objective, drill flow, pitch dimensions and target player count, and concrete player-count/absence adjustments alongside the metric SVG diagram. If the drill is a 1-phase static setup (e.g., a rondo or small-sided game), it renders cleanly with no dead playback bar; if it is a multi-phase passing circuit, the coach can step through phases or play the animation cleanly without 20 overlapping static arrows. Tapping Back navigates to `#/drills` (never dumping the coach into player themes).
+*   **Given:** The assistant coach received the WhatsApp session plan before training and stands on the pitch at 18:00 without the head coach present. Two players call in sick, reducing attendance from 14 to 12.
+*   **When:** The assistant coach taps a `#/drills/<id>` link from WhatsApp on a portrait mobile screen.
+*   **Then:** The app opens the Drill Library route directly without modifying player `seenTactics` storage. The scrollable card shows the header (title, theme, dimensions, player count), the metric SVG diagram, coaching key points and learning objective, drill flow, full setup details, and absence adjustments. A 1-phase static drill omits playback controls; a multi-phase passing circuit displays `CalloutBand` and `PlaybackControls` directly beneath the diagram to step through or animate phases without 15–20 overlapping static arrows. Tapping Back navigates to `#/drills` rather than redirecting to `#/`.
 
 ### CUJ 3: Coach authors a curated drill with AI assistance and publishes it (Track 1 + Track 2)
 
-*   **Given**: During session planning, the coach identifies a drill gap not covered by existing canonical drills in the catalog.
-*   **When**: The coach describes the drill (setup dimensions, cones/zones/mini-goals, players/jokers, flow, coaching cues, absence adaptations, and optional multi-phase sequence) to the `create-drill` skill.
-*   **Then**: The skill first checks the Drill Catalog to confirm whether the drill should be added as a variation to an existing canonical drill instead. If a new drill is warranted, it writes a typed drill module conforming to `DrillSchema` using canonical terms from `football-dictionary`, validates coordinates, `viewBox` bounds, strict token-label privacy allowlist, and leak checks via `npm run typecheck && npm test`, updates the catalog, and leaves the player playbook (`#/`) bundle untouched (`0 KB` added).
+*   **Given:** During session planning, the coach identifies a drill gap not covered by existing canonical drills in the catalog.
+*   **When:** The coach describes the drill (setup dimensions, cones/zones/mini-goals, players/jokers, flow, coaching cues, absence adaptations, and optional multi-phase sequence) to the `create-drill` skill.
+*   **Then:** The skill inspects the drill catalog first to verify whether the request belongs as a variation inside an existing canonical drill. If a new drill is warranted, it writes a typed drill module conforming to `DrillSchema` using canonical terms from `football-dictionary`, regenerates `catalog.json`, validates coordinates, `viewBox` bounds, token-label allowlist, catalog parity, and leak checks via `npm run typecheck && npm test`, and confirms via `npm run build` that the player entry bundle (`#/`) gains `0 KB` of drill code and zero `zod` imports.
 
 ### CUJ 4: Coach opens an archived or mistyped drill link from an older WhatsApp chat (Track 2)
 
-*   **Given**: A coach scrolls back to a WhatsApp session plan from an earlier month and taps `#/drills/<id>` for a drill that was later marked `archived` (or contains a typo / is not yet deployed).
-*   **When**: The browser opens that hash URL on GitHub Pages.
-*   **Then**: An `archived` drill still renders in full with a clear `"Arkistoitu"` status indicator so historical session plans never break. An unrecognized drill ID renders a dedicated not-found screen showing the requested ID and a button to browse `#/drills` (never silently redirecting to player home `#/`).
+*   **Given:** A coach scrolls back to an earlier WhatsApp session plan and taps `#/drills/<id>` for a drill later marked `archived`, or opens a mistyped/undeployed URL.
+*   **When:** The browser opens that hash URL on GitHub Pages.
+*   **Then:** An `archived` drill still renders in full with an `"Arkistoitu"` status banner so historical links remain usable as long as the ID stays in the deployed bundle. An unrecognized drill ID renders an inline not-found state showing the requested ID and a button to open `#/drills` (never silently redirecting to `#/`).
 
 ## Technical Plan (Architecture)
 
-The architecture separates **Track 1 (local, club-agnostic AI coaching skills)** from **Track 2 (a route-isolated, lazy-loaded Drill Library in the static Pelikirja SPA)** through one shared read-only contract: the compact **Drill Catalog**. Both tracks share the team's canonical principles (`game-principles`) and Finnish/English coaching terminology (`football-dictionary`), while keeping private season/period plans outside tracked git history and adding `0 KB` to the player playbook's initial bundle.
+### Existing System Baseline
+
+Pelikirja is a static Vite + SolidJS + TypeScript SPA deployed to GitHub Pages at `/pelikirja/` using hash routing (`#/`, `#/theme/<id>`, `#/tactic/<id>`). Key existing contracts extended by this design (see [playbook.md](./playbook.md) for full details):
+
+*   **Coordinate system:** Metric `68 m × 105 m` pitch with origin `(0, 0)` at top-left, `x` left-to-right, `y` top-to-bottom, and the home team always attacking upward toward `y = 0`. Bearing `0°` points upward (`-y`), `90°` right (`+x`), `180°` down (`+y`), and `270°` left (`-x`).
+*   **Camera modes & `BLEED`:** `getPitchViewBox(pitchMode, halfSide?, cameraBox?)` crops the metric pitch into `"full"`, `"half"` (`halfSide: "attack" | "defend"`), or `"plain"` (blank green turf using `cameraBox`). `PitchCanvas.tsx` adds a `BLEED` margin (`2 m`) around `viewBox` so tokens near touchlines do not clip.
+*   **Player tokens, annotations & `DevCoordGrid`:** `homeRole: "attack" | "defend"` determines whether home/away tokens render as circles (attacking) or triangles (defending). Players with `focus: true` render at full opacity (`1.0`), while non-focus players dim to `0.45`. Existing phase annotations are `marking` (dashed player-to-player line), `gap` (highlighted spacing line with label), and `runArrow` (dashed path). `DevCoordGrid` is a dev-only interactive metric grid overlay (`import.meta.env.DEV`).
+*   **Player chrome, `seenTactics` & minor privacy:** `TacticPlayerView.tsx` locks to `100dvh` with a fixed-height `CalloutBand` (phase title ≤ `50` chars, instruction ≤ `160` chars) and 2-button `PlaybackControls`. `seenTactics` (`localStorage` key `pelikirja:seen-tactics:v1`, updated via `seenStore.markSeen`) tracks which match tactics a player has opened to show unread counts on `ThemeListView`; drill routes must never write to it. `TacticSchema` restricts `PlayerEntity.label` to traditional position numbers (`"1"`–`"11"`) so real player names or personally identifiable squad jersey numbers never enter the public repository.
+*   **Skills & local `.gitignore`:** `.agents/skills/*/SKILL.md` skills are Markdown workflows executed locally by an AI coding CLI (such as Antigravity or Claude Code). The `context` directory is already listed in `.gitignore`.
+
+### High-Level Architecture
+
+Track 1 (local, club-agnostic AI coaching skills) and Track 2 (a route-isolated, lazy-loaded Drill Library in the static Pelikirja SPA) connect through one generated read-only contract: `src/data/drills/catalog.json`. Route-level `lazy()` loading in `src/App.tsx` keeps `#/` at `0 KB` of drill code while allowing synchronous drill switching once `#/drills` loads.
 
 ```text
   TRACK 1: LOCAL PRIVATE COACHING WORKFLOW (OUTSIDE GIT)
@@ -90,228 +98,204 @@ The architecture separates **Track 1 (local, club-agnostic AI coaching skills)**
                                   |
                                   v
   +---------------------------------------------------------------+
-  | .agents/skills/                                               |
+  | .agents/skills/ (run locally via AI coding CLI)               |
   | - game-principles (shared)     - football-dictionary (shared) |
   | - plan-training (read-only)    - create-drill (repo writer)   |
   | - create-tactic (tactics only)                                |
   +---------------+-------------------------------+---------------+
-                  | reads compact catalog         | authors & validates
-                  | emits WhatsApp plan + URLs    | src/data/drills/*
+                  | reads generated catalog.json  | authors drills +
+                  | + package.json homepage       | runs sync:drills
                   v                               v
   =================================================================
   TRACK 2: PUBLIC STATIC APP (GITHUB PAGES /pelikirja/)
   +---------------------------------------------------------------+
-  | Drill Catalog Index (src/data/drills/catalog.ts, ~250 B/drill)|
+  | Generated Drill Catalog (src/data/drills/catalog.json)        |
+  | Route-Lazy Drill Registry (src/data/drills/index.ts)          |
   +---------------+-------------------------------+---------------+
                   |                               |
-                  | lazy theme chunks             | untouched player path
+                  | lazy() coach route chunk      | eager player routes
                   v                               v
   +-------------------------------+   +---------------------------+
-  | Coach Routes (lazy-loaded)    |   | Player Routes (eager)     |
+  | Coach Routes (isolated)       |   | Player Routes (unchanged) |
   | #/drills & #/drills/<id>      |   | #/, #/theme/:id,          |
   | - DrillLibraryView (filter)   |   | #/tactic/:id              |
-  | - DrillDetailView (card)      |   | (0 KB of drill code)      |
-  | - DrillNotFoundView           |   |                           |
+  | - DrillDetailView (card +     |   | (0 KB of drill code)      |
+  |   inline not-found state)     |   |                           |
   +---------------+---------------+   +-------------+-------------+
                   |                                 |
                   +----------------+----------------+
                                    v
   +---------------------------------------------------------------+
   | Shared Metric Diagram Core (68 m x 105 m, zero DOM deps)      |
-  | - geometry.ts (viewBox, Bezier, wavyPath, computeVisualScale) |
-  | - stateAt.ts  (DiagramSequence -> FrameState, 0..N balls)     |
-  | - playback.ts (reused when phases.length > 1)                 |
-  | - PitchCanvas.tsx (stateless SVG layers + static equipment)   |
+  | - geometry.ts (isBoxInBox, miniGoalCorners, scale, wavyPath)  |
+  | - stateAt.ts  (stateAt -> diagramStateAt, 0..N balls)         |
+  | - playback.ts (reused directly when phases.length > 1)        |
+  | - PitchCanvas.tsx (SVG layers + static equipment)             |
   +---------------------------------------------------------------+
 ```
 
 ### 1. Track 1 — Local AI Coaching Skills Architecture
 
-To keep skills small, avoid trigger overlap, and maintain a hard boundary between private local plans and public git commits, skills are split by single responsibility:
+Skills are split by single responsibility to prevent trigger collisions and maintain a procedural boundary between private local plans and tracked git files:
 
 *   **Shared Canonical Knowledge (existing, expanded):**
-    *   `.agents/skills/game-principles/SKILL.md` remains the single tactical source of truth.
-    *   `.agents/skills/football-dictionary/references/glossary.md` gains a new **Training & Drill Terms** section (canonical Finnish/English terms for *tötsä / cone*, *jokeri / neutral*, *pienmaali / mini-goal*, *syöttökierto / passing circuit*, *pienpeli / small-sided game*, *variaatio / variation*, *progressio / progression*, *oppimistavoite / learning objective*).
+    *   `.agents/skills/game-principles/SKILL.md` remains the authoritative reference for tactical principles.
+    *   `.agents/skills/football-dictionary/references/glossary.md` gains a **Training & Drill Terms** section defining canonical Finnish and English drill and planning terms (including `drill-progression` distinct from the existing `progression` key).
 *   **Narrowing Existing `create-tactic`:**
-    *   Update `.agents/skills/create-tactic/SKILL.md` frontmatter and scope so it handles player-facing match tactics (`src/data/tactics/`) only, removing the word *"drill"* from its trigger description so drill authoring never misroutes.
-*   **New Local Planning Skill (`.agents/skills/plan-training/SKILL.md`):**
-    *   **Read-only on tracked repo files:** Reads private local season/period plans strictly from outside tracked paths (the gitignored `context/` directory or an external local folder path supplied by the coach). Never stages or writes private plans, club names, dates, or player names inside tracked repo directories.
-    *   **Period audit & weekly progression:** Audits a local season or period plan against `game-principles`, flags missing principles or contradictions, and breaks an 8–15 week period into progressive weekly focuses with concrete touchline-observable cues (binary/visual on-pitch behaviors rather than unmeasurable analyst stats) so coaches can verify learning before moving to the next period.
-    *   **Session assembly & WhatsApp output:** Reads `src/data/drills/catalog.ts` (never scanning all raw drill modules) to match drills by theme, category, and tonight's headcount. Verifies every emitted `#/drills/<id>` link exists in the catalog, warns if any linked drill has uncommitted or unpushed local changes (noting GitHub Pages' ~10-minute HTTP cache), and outputs a self-contained WhatsApp message in Finnish with each drill's title, duration, dimensions, player split, and 1–2 coaching cues right above its direct URL (derived from a configurable/git-remote public base URL).
-*   **New Repo Authoring Skill (`.agents/skills/create-drill/SKILL.md`):**
-    *   Mirrors `create-tactic`'s guided workflow, starting with a mandatory **catalog deduplication check**: before creating a new drill, it inspects `src/data/drills/catalog.ts` and asks whether the request belongs as a variation or progression inside an existing canonical drill.
-    *   Writes a typed `Drill` module under `src/data/drills/<theme>/<id>.ts`, registers it in its theme loader and `catalog.ts`, runs an explicit privacy sanitization check (no club names, dates, schedules, or player names), and validates with `npm run typecheck && npm test`.
+    *   `.agents/skills/create-tactic/SKILL.md` narrows its frontmatter and scope to player-facing match tactics (`src/data/tactics/`), removing *"drill"* from its trigger description.
+*   **Local Planning Skill (`.agents/skills/plan-training/SKILL.md`):**
+    *   **Read-only on tracked repo files:** Reads private local season and period drafts only from outside tracked paths (gitignored `context/` or an external local folder). Forbids writing or staging private plans, club names, dates, or player names inside tracked repo paths.
+    *   **Period audit & weekly progression:** Audits a local season or period plan against `game-principles`, flags gaps or conflicts, and structures an 8–15 week period into progressive weekly steps with observable on-pitch cues (binary/visual behaviors rather than metrics that require video tracking or post-match statistical analysis).
+    *   **Session assembly & WhatsApp output:** During Phase 1 (before `catalog.json` exists), emits plain-text Finnish session plans. Once Phase 2B lands, reads only `src/data/drills/catalog.json` to match active drills by primary/secondary theme, category, and session headcount without scanning full drill modules. Verifies every emitted drill ID exists in the catalog, warns if a linked drill has uncommitted or unpushed local changes (noting GitHub Pages' ~10-minute HTTP cache), builds `#/drills/<id>` links from `package.json`'s `"homepage"` field, and outputs a Finnish WhatsApp message placing each drill's title, duration, dimensions, player split, and 1–2 cues directly above its URL.
+*   **Repo Authoring Skill (`.agents/skills/create-drill/SKILL.md`):**
+    *   Mirrors `create-tactic`'s guided workflow, beginning with a mandatory **catalog deduplication check**: inspects `src/data/drills/catalog.json` (matching primary and secondary themes) and proposes extending an existing canonical drill with a variation or progression before creating a new entry.
+    *   Writes a typed `Drill` module under `src/data/drills/<theme>/<id>.ts`, registers it in `src/data/drills/index.ts`, runs `npm run sync:drills` to regenerate `catalog.json`, checks for club/schedule/player leaks, and validates via `npm run typecheck && npm test`.
 
-### 2. Track 2 — Domain Separation & Schema Architecture (`zod`-Free Browser Bundle)
+### 2. Track 2 — Domain Separation & Schema Architecture (`z.infer` + `import type`)
 
-To keep `zod` strictly in `devDependencies` (`AGENTS.md` Rule #4) without duplicating runtime constants across engine files, runtime types/constants are separated from dev-only Zod schemas:
+Following `AGENTS.md` Rule #4, Zod schemas stay strictly in `devDependencies` under `src/schema/`, while browser code imports TypeScript types solely via `import type` (`z.infer`). A Rollup `generateBundle` plugin in `vite.config.ts` enforces zero `zod` imports anywhere in `dist/` and zero Drill Library modules reachable statically from the main player entry chunk.
 
-*   **Runtime Types (`src/model/diagram.ts`, `src/model/drill.ts`):** Pure TypeScript interfaces, enums, and defaults (`DEFAULT_DURATION_MS`, `DEFAULT_BALL_OFFSET`, `DRILL_THEMES`, `DRILL_CATEGORIES`, `CONE_COLORS`) with zero `zod` imports. Both engine and browser components import types/constants from here.
-*   **Tactic Schema (`src/schema/tactic.ts` — untouched invariants):** Existing `TacticSchema` keeps `"home" | "away"`, strict positional labels `/^(?:[1-9]|1[01])$/`, single required `ball`, and `CalloutBand` caps (`title <= 50`, `instruction <= 160`). Zero regressions to the 11 existing player tactics.
-*   **Drill Schema (`src/schema/drill.ts` — dev/test only):**
-    *   **Identity & lifecycle:** `id` (`/^[a-z0-9-]+$/` for safe WhatsApp auto-linking), `title` (≤ 80 chars), `status: "active" | "archived"`, optional `supersededBy?: string` (referencing another valid drill ID).
-    *   **Taxonomy (decoupled from `src/data/themes.ts`):** Unidirectional `themeId` enum aligned with `game-principles` plus general coaching pillars (`high-press`, `build-up`, `pocket-play`, `superiority`, `progression`, `finishing`, `defending`, `transitions`, `passing`, `warmup`) and `category` enum (`warmup`, `passing-circuit`, `rondo`, `positional`, `ssg`, `finishing`). Player `src/data/themes.ts` never stores `drillIds[]`.
-    *   **Structured pitch-side fields:**
-        *   `objective: string` (learning objective, ≤ 220 chars)
-        *   `coachingPoints: string[]` (2–6 concrete touchline cues)
-        *   `flow: string[]` (ordered execution steps)
-        *   `setup: { widthM?: number; lengthM?: number; dimensionsLabel: string; minPlayers: number; idealPlayers: number; maxPlayers: number; durationMin?: number; equipmentSummary: string[] }`
-        *   `absenceVariations: { condition: string; adjustment: string }[]` — Zod `superRefine` enforces `min(1)` for every category except `"warmup"`, where it is optional.
-        *   `progressions: string[]` (easier/harder progressions and variations)
-    *   **Drill diagram (`diagram: DrillDiagram`):**
-        *   `pitchMode: "full" | "half" | "plain"`, optional `halfSide`, `homeRole`, `cameraBox`.
-        *   `players: DrillPlayerEntity[]` where `team: "home" | "away" | "joker"` and `label` strictly matches the closed privacy allowlist `/^(?:|[1-9]|1[01]|[A-H]|J|MV|GK)$/` (never free text).
-        *   Static `equipment` (declared once at the diagram root, never duplicated per phase):
-            *   `cones?: { x: number; y: number; color: ConeColor }[]`
-            *   `zones?: { x: number; y: number; width: number; height: number; label?: string; showDimensions?: boolean; cornerCones?: ConeColor }[]` — when `showDimensions: true`, the renderer derives `"<width> × <height> m"` directly from metric geometry so drawn size and label never drift.
-            *   `miniGoals?: { x: number; y: number; rotation: number; width?: number }[]` (default width `2.5 m`).
-        *   `phases: DrillPhase[]` (`min(1)`): `id`, optional `title`/`instruction` (required when `phases.length > 1`, optional on 1-phase static setups), `moves`, optional `facings`, `balls?: BallSpec[]` (`0..N` animated balls per phase), and `annotations?: DiagramAnnotationSpec[]` (`marking`, `gap`, `runArrow` dashed, `passArrow` solid, `dribbleArrow` wavy with optional `via` quadratic Bézier).
-    *   **Validation & privacy guard (`validateDrillLibrary`):** Runs in Vitest over all drills to verify unique IDs, valid `supersededBy` refs, all focus players/equipment/zones/balls/arrows within `getPitchViewBox()`, `minPlayers <= idealPlayers <= maxPlayers`, closed label regex, and privacy leak patterns (rejecting ISO/Finnish calendar dates, `HH:MM` clock times, email addresses, and phone numbers in drill text).
+*   **Shared Diagram Schema (`src/schema/diagram.ts` — dev/test only):**
+    *   Extracts shared diagram Zod primitives, `z.infer` scene/sequence types, and a shared `validateDiagramBoundsAndRefs()` validator reused by both `src/schema/tactic.ts` and `src/schema/drill.ts`.
+    *   `TacticSchema` (`src/schema/tactic.ts`) preserves its existing strict invariants (`"home" | "away"`, `"1"`–`"11"` labels, single required `ball`, `CalloutBand` text caps) and re-exports existing base types. Existing player tactics remain valid against `TacticSchema` without modification.
+*   **Drill Schema (`src/schema/drill.ts` — dev/test only, pure and Node-free):**
+    *   Imports canonical theme and category ID lists from `src/data/drills/labels.ts` so runtime UI maps and validation enums share one source of truth without bundling `zod`.
+    *   Decouples drill taxonomy from `src/data/themes.ts` (never storing `drillIds[]` in `themes.ts`). Each drill declares one primary `themeId` and up to two distinct `secondaryThemes` so multi-principle drills stay discoverable.
+    *   Models structured pitch-side coaching fields (`objective`, `coachingPoints`, `flow`, `setup` with numeric `min`/`ideal`/`max` player counts, `absenceVariations` required on all categories except `"warmup"`, and `progressions`) plus a `DrillDiagram` supporting a third `joker` team, a closed non-identifying token-label allowlist (blank, `1`–`11`, stations `A`–`H`, `J`, `MV`/`GK`), root-level static equipment (cones, dimension-labeled rectangular zones, rotated mini-goals), `0..N` animated balls per phase, solid pass arrows, dashed run arrows, and curved wavy dribble arrows.
+    *   Enforces per-drill entity caps, multi-phase `CalloutBand` character limits, full-drill player and equipment `viewBox` containment, universal privacy leak-pattern checks (dates, 24-hour clock times, emails, Finnish phone numbers), and exact catalog parity inside Vitest.
 
 ### 3. Shared Pure Diagram Engine & SVG Renderer Extensions
 
-All pure math stays DOM-free and covered at `≥ 85%` branch coverage in `vitest.config.ts`:
+All pure math remains DOM-free and covered at `≥ 85%` branch coverage in `vitest.config.ts`:
 
-*   **`src/engine/geometry.ts` additions:**
-    *   `isBoxInBox(inner: CameraBox, outer: CameraBox): boolean` to validate marked zones and mini-goals against `viewBox`.
-    *   `computeVisualScale(viewBox: CameraBox): number` returning `1` when `Math.min(viewBox.width, viewBox.height) >= 36` (keeping all existing full/half tactics pixel-identical) and gently scaling down toward `0.55` on small `10–25 m` drill grids so player tokens, balls, cones, strokes, and `BLEED` stay proportional without colliding.
-    *   `wavyArrowPath(from: Point, to: Point, via?: Point, amplitude?: number, wavelength?: number): string` generating a deterministic SVG polyline/path along either a straight segment or a quadratic Bézier curve (`via`) by arc-length sampling tangents and perpendicular normals, with clamped segment density on tight curves and a straight tail segment at the tip so arrowheads align cleanly.
-*   **`src/engine/stateAt.ts` generalization:**
-    *   Narrow input type to a shared `DiagramSequence` interface satisfied by both `Tactic` (normalized with `balls = [phase.ball]`) and `DrillDiagram` (`balls = phase.balls ?? []`).
-    *   Output `FrameState` carries `balls: Point[]` (plus `ball: Point` preserved when `balls.length > 0` for tactic callers).
-    *   Deterministic facing resolution:
-        *   Fallback angle by team: `home → 0`, `away → 180`, `joker → 90`.
-        *   When `balls.length === 0`, unspecified or `"ball"` facing uses movement direction if moving, otherwise the team fallback angle.
-        *   When `balls.length >= 1`, default/unspecified facing targets `balls[0]` (and `BallRefSpec` optionally accepts `{ ballIndex: number }` for multi-ball circuits).
-    *   Resolves `passArrow` (solid) and `dribbleArrow` (wavy, with `via`) alongside existing `marking`, `gap`, and `runArrow`. Static `equipment` (cones, zones, mini-goals) is not processed by `stateAt.ts`.
-*   **`src/engine/playback.ts` reuse:**
-    *   Narrow parameter type from `Tactic` to `{ phases: readonly { durationMs?: number; autoAdvanceDelayMs?: number }[] }` so multi-phase drills reuse `createPlaybackController` with zero duplication.
-*   **`src/components/PitchCanvas.tsx` modularization:**
-    *   Decouple props from `Tactic` to a shared `DiagramScene` (`title`, `pitchMode`, `halfSide`, `homeRole`, `cameraBox`, `players`, optional `equipment`) + `frame: () => FrameState`. Existing `TacticPlayerView` passes `tactic` directly via structural compatibility.
-    *   Generate a per-instance SVG `<defs>` ID prefix (`createUniqueId()`) so marker and shadow IDs never collide across mounted diagrams. Add distinct arrowhead markers for solid `passArrow`, dashed `runArrow`, and wavy `dribbleArrow`.
-    *   Render layers in strict paint order: (1) turf + stripes + FIFA lines, (2) static `equipment` (zones with auto-sized dimension pills + corner cones, standalone cones, rotated mini-goals), (3) phase `annotations` (marking, gap, run/pass/dribble arrows), (4) `players` (`joker` renders as an amber/yellow `#facc15` circle with curved arms and dark `#0a0b0d` upright label text, independent of `homeRole`), (5) `<For each={props.frame().balls}>` ball layer, (6) dev-only `DevCoordGrid`.
+*   **`src/engine/geometry.ts`:** Adds zone containment (`isBoxInBox`), rotated mini-goal corner computation (`miniGoalCorners`), proportional visual scaling (`computeVisualScale`, returning `1.0` for full/half tactics and scaling linearly down for smaller drill grids), and deterministic wavy-arrow SVG path generation (`wavyArrowPath`, supporting both straight segments and off-curve quadratic Bézier control points with degenerate-input guards).
+*   **`src/engine/stateAt.ts`:** Introduces generalized `diagramStateAt()` supporting `0..N` balls, `joker` fallback facing, safe `0`-ball facing fallback, default `focus: true` for drills, and pass/dribble arrow endpoint resolution. Existing `stateAt(tactic, ...)` delegates directly to `diagramStateAt(..., defaultFocus = false)` and attaches singular `ball`, preserving strict TypeScript compatibility for all tactic callers without duplicating interpolation logic. Static `equipment` is not processed by `stateAt.ts`.
+*   **`src/engine/playback.ts`:** Narrows its input contract to `{ phases: readonly { durationMs?: number }[] }` so multi-phase drills reuse `createPlaybackController` directly.
+*   **`src/components/PitchCanvas.tsx`:** Accepts a generalized `DiagramScene` plus optional `ariaLabel` and `DiagramFrameState`. Scales tokens, balls, cones, strokes, arrowheads, and bleed margin via `computeVisualScale`, reads player opacity from resolved frame `focus`, renders static `equipment` beneath annotations and players, shortens player-targeted pass/dribble arrowheads so they remain visible outside player tokens, distinguishes `joker` tokens visually from home/away and `gap` lines, and renders `0..N` balls via `<For>`.
 
-### 4. Route Isolation, Two-Tier Lazy Loading & Mobile Drill Card UI
+### 4. Route Isolation, Route-Lazy Loading & Mobile Drill Card UI
 
-*   **Hash Routing (`src/router.ts`):**
-    *   Add `{ kind: "drills" }` for `#/drills` and `{ kind: "drill"; id: string }` for `#/drills/<id>` (accepting any URL-safe slug without eagerly importing drill bodies).
-    *   Player routes (`#/`, `#/theme/<id>`, `#/tactic/<id>`) remain synchronous and unchanged. `ThemeListView.tsx` has zero links to `#/drills`.
-*   **Code Splitting (`src/App.tsx` + `src/data/drills/`):**
-    *   Lazy-load `DrillLibraryView` and `DrillDetailView` via SolidJS `lazy()` inside `<Suspense>` so players opening `#/` download `0 KB` of drill UI or data. Never invoke `seenStore.markSeen` on drill routes.
-    *   `src/data/drills/catalog.ts` holds only lightweight metadata entries (`id`, `title`, `status`, `themeId`, `category`, `minPlayers`, `idealPlayers`, `maxPlayers`, `dimensionsLabel`, `isAnimated`, `objective`) — ~250 B per drill (~25 KB at 100 drills).
-    *   `src/data/drills/loadDrill.ts` maps `themeId` to theme-grouped dynamic `import()` modules (`src/data/drills/themes/<themeId>.ts`), loading only the requested theme chunk when opening a drill and keeping chunk count bounded (≤ 10 chunks regardless of whether the library has 30 or 100 drills).
-    *   `archived` drills remain directly resolvable at `#/drills/<id>` with an `"Arkistoitu"` banner (and optional link to `supersededBy`), hidden from the default active list behind a toggle. Unknown IDs render `DrillNotFoundView` displaying the missing ID and a button to `#/drills` (never redirecting to player `#/`).
-*   **Drill Library View (`src/components/DrillLibraryView.tsx`):**
-    *   One-handed mobile filters: Theme selector, Category selector, Headcount filter (`minPlayers <= N <= maxPlayers`), keyword search box, and an `"Näytä arkistoidut"` toggle (off by default).
-    *   Each list item shows title, theme/category chip, `dimensionsLabel`, `min–max pel.`, and an animated badge (`Animoitu`) when multi-phase — no inline SVG thumbnails in the list to keep scrolling fast and DOM light.
-*   **Pitch-Side Drill Card (`src/components/DrillDetailView.tsx`):**
-    *   Vertically scrollable portrait view with Back always navigating to `#/drills`:
-        1. **Compact Header:** Back button (`Harjoitteet`), Title, Theme + Category badges, quick spec chips (`20×15 m · 8–12 pel.`), `"Arkistoitu"` banner if archived, and an unobtrusive `?` button toggling a compact visual symbol legend (solid = syöttö, dashed = juoksu, wavy = kuljetus, yellow = jokeri).
-        2. **Diagram Slot:** Renders `PitchCanvas`. When `diagram.phases.length === 1`, hides `CalloutBand` and `PlaybackControls` completely (static setup view). When `diagram.phases.length > 1`, displays compact inline step/play controls + phase cue, plus an expand button opening a full-screen `100dvh` overlay reusing `PitchCanvas` + `CalloutBand` + `PlaybackControls` (closing cleanly via button or browser Back).
-        3. **Opetettavat avainasiat & oppimistavoite:** `objective` lead line + `coachingPoints` bullet list.
-        4. **Harjoitteen kulku:** Numbered `flow` steps.
-        5. **Järjestelyt ja välineet:** Pitch dimensions, player count (`min / ihanne / max`), optional duration, and `equipmentSummary` list.
-        6. **Poissaolot ja pelaajamäärävariaatiot** (`absenceVariations` condition → adjustment cards) + **Progressiot** (`progressions` bullet list).
+*   **Hash Routing (`src/router.ts`):** Adds `#/drills` (with optional trailing slash) and `#/drills/<slug>` routes using a shared `try/catch` URI decoder so malformed links never throw `URIError`. Player routes remain unchanged and `ThemeListView.tsx` contains zero drill links.
+*   **Route-Level Code Splitting & Generated Catalog (`src/App.tsx`, `src/data/drills/`):**
+    *   `src/App.tsx` lazy-loads `DrillLibraryView` and `DrillDetailView` inside `<Suspense>` (reusing the existing root `<ErrorBoundary>` full-reload UI) with keyed drill matching so switching between drills resets playback state. Players visiting `#/` download `0 KB` of Drill Library code or data, and `seenStore.markSeen` never runs on drill routes.
+    *   A single route-lazy registry (`src/data/drills/index.ts`) backs both coach views so switching drills after initial load is synchronous with zero extra network requests.
+    *   `scripts/sync-drill-catalog.mjs` (running natively on Node 20 via Vite's SSR loader with zero extra dependencies) projects `src/data/drills/catalog.json` sorted by `id` for Track 1 AI skills; `tests/unit/drills.validation.test.ts` asserts exact parity on every `npm test`.
+    *   `src/main.tsx` registers a `sessionStorage`-guarded `vite:preloadError` listener to recover once from stale hashed chunk filenames after a GitHub Pages deployment.
+*   **Drill Library View (`src/components/DrillLibraryView.tsx`):** Uses `src/data/drills/filter.ts` to filter active drills by theme (primary or secondary), category, numeric headcount, and Finnish keyword search, displaying text-only list rows (no inline SVG thumbnails) while keeping archived drills out of default browse.
+*   **Pitch-Side Drill Card (`src/components/DrillDetailView.tsx`):** Resolves `DRILLS_BY_ID[props.drillId]` synchronously, rendering an inline Finnish not-found state (linking to `#/drills`) for unknown IDs. Valid drills render in a vertically scrollable portrait layout (with scoped SVG height rules in `src/styles/app.css` so inline SVG does not collapse outside `.player-shell`) with Back always routing to `#/drills`:
+    1.  **Header:** Back button (`Harjoitteet`), Title, Theme + Category badges, dimension and player-count metadata chips, `"Arkistoitu"` banner if `status === "archived"`, and a `?` header button toggling a collapsible symbol legend.
+    2.  **Metric SVG Diagram:** Renders `PitchCanvas` (with dev-only `DevCoordGrid` toggle). Omits `CalloutBand` and `PlaybackControls` on 1-phase static drills; mounts existing `CalloutBand` and `PlaybackControls` directly beneath `PitchCanvas` on multi-phase drills.
+    3.  **Opetettavat avainasiat & oppimistavoite:** Learning objective and coaching key points.
+    4.  **Harjoitteen kulku:** Numbered execution steps.
+    5.  **Järjestelyt ja välineet:** Pitch dimensions, player range (`min / ihanne / max`), optional duration, and equipment list.
+    6.  **Poissaolot, pelaajamäärävariaatiot ja progressiot:** Absence adaptation cards and progressions list.
 
 ### 5. Phased Rollout Strategy
 
-To uphold `AGENTS.md` Rule #1 (small, independently revertible commits) and validate Track 1 before shipping Track 2:
+To follow `AGENTS.md` Rule #1 (small, logical commits) and validate Track 1 before Track 2:
 
-1.  **Phase 1 (Track 1 Foundation — zero app code):** Expand `football-dictionary/references/glossary.md` with drill terms, narrow `create-tactic/SKILL.md`, and ship `plan-training/SKILL.md` (working immediately for local season/period auditing, weekly progression cues, and plain-text WhatsApp session plans).
-2.  **Phase 2A (Shared Diagram Core):** Extract `src/model/diagram.ts`, extend `geometry.ts`, `stateAt.ts`, `playback.ts`, and `PitchCanvas.tsx` with backward compatibility verified against all existing tactic unit and Playwright E2E tests (`≥ 85%` pure-engine branch coverage).
-3.  **Phase 2B (Drill Library & Pilot Batch):** Add `src/model/drill.ts`, `src/schema/drill.ts` + Vitest validation/privacy tests, lazy `#/drills` routes and views, `create-drill/SKILL.md`, catalog-link wiring in `plan-training/SKILL.md`, and 3–4 canonical pilot drills (1 static warmup/rondo, 1 SSG with zones/mini-goals/jokers, 1 multi-phase multi-ball passing circuit) plus Playwright mobile E2E tests and a CI check confirming `zod` is absent from `dist/`.
+1.  **Phase 1 (Track 1 Foundation — zero app code):** Expand `football-dictionary/references/glossary.md`, narrow `create-tactic/SKILL.md`, add `"homepage"` to `package.json`, and ship `plan-training/SKILL.md` (operating in plain-text mode until `catalog.json` lands in Phase 2B).
+2.  **Phase 2A (Shared Diagram Core):** Extract `src/schema/diagram.ts`, extend `geometry.ts`, `stateAt.ts`, `playback.ts`, `PitchCanvas.tsx`, and `TacticPlayerView.tsx`, verifying existing tactic unit and Playwright E2E tests plus `≥ 85%` pure-engine branch coverage.
+3.  **Phase 2B (Drill Library, Pilot Batch & Guards):** Add `src/schema/drill.ts`, `src/data/drills/` (labels, filter, 4 real active pilot drills, route-lazy `index.ts`, generated `catalog.json`), `scripts/sync-drill-catalog.mjs`, `"sync:drills"` in `package.json`, `#/drills` routes and views, `create-drill/SKILL.md`, `vite.config.ts` Rollup bundle guard, `vite:preloadError` recovery, and mobile Playwright E2E tests.
 
 ## Alternatives Considered
 
 ### Alternative A: Web UI for Season and Period Plans (Unauthenticated Coach Subpage)
 
-*   **Pros**: Gives coaches a single web location to browse season blocks alongside drills without opening Excel.
-*   **Cons**: Pelikirja is a public GitHub repository and public GitHub Pages site without authentication; publishing season or period plans exposes team schedules, period timing, and coaching focus areas publicly, and adds another schema and UI to maintain even though the core daily bottleneck is undocumented drills and period progression methodology.
-*   **Reason for Rejection**: Rejected by author: season and period plans must stay strictly private outside the public repository and website; local AI coaching skills solve plan auditing and weekly progression without publishing private plans.
+*   **Pros:** Gives coaches a single web location to browse season blocks alongside drills without opening Excel.
+*   **Cons:** Pelikirja is a public GitHub repository and unauthenticated GitHub Pages site; publishing season or period plans exposes team schedules, period timing, and coaching focus areas publicly, while adding another schema and UI to maintain.
+*   **Reason for Rejection:** Rejected on privacy and scope grounds: season and period plans must stay private outside the public repository and website, and local AI coaching skills handle plan auditing and weekly progression without publishing private plans.
 
 ### Alternative B: Web UI for Reusable Training Session Templates (`harjoituspohjat`) in v1
 
-*   **Pros**: Lets coaches share a single session URL bundling 3–4 drills with total duration and timing breakdowns.
-*   **Cons**: Introduces a second new web data model, route tree, and maintenance burden before verifying that drill cards and AI planning skills solve the weekly workflow.
-*   **Reason for Rejection**: Rejected by author: coaches already distribute weekly training plans in WhatsApp; a self-contained WhatsApp message generated by `plan-training` with direct `#/drills/<id>` links fits the existing workflow for v1.
+*   **Pros:** Lets coaches share a single session URL bundling 3–4 drills with total duration and timing breakdowns.
+*   **Cons:** Introduces a second new web data model, route tree, and maintenance burden before validating that drill cards and AI planning skills solve the weekly workflow.
+*   **Reason for Rejection:** Rejected on workflow-fit grounds: coaches already distribute weekly training plans in WhatsApp, so a WhatsApp message generated by `plan-training` with direct `#/drills/<id>` links fits existing habits without adding a second web UI in v1.
 
 ### Alternative C: Extending `TacticSchema` Directly with Optional Drill Fields
 
-*   **Pros**: Avoids adding a second top-level schema file (`src/schema/drill.ts`) and keeps one registry pattern.
-*   **Cons**: Weakens the strict `/^(?:[1-9]|1[01])$/` minor-privacy guardrail in `src/schema/tactic.ts`, mixes 11v11 match assumptions (`home`/`away`, single required `ball`, fixed `160`-character `CalloutBand`) with scrollable drill cards, and increases regression risk for existing player tactics.
-*   **Reason for Rejection**: Rejected on technical grounds: composing a separate `DrillSchema` over a shared pure diagram core keeps `TacticSchema` untouched and preserves strict validation boundaries for both domains.
+*   **Pros:** Avoids adding a second top-level schema file (`src/schema/drill.ts`) and keeps one registry.
+*   **Cons:** Weakens the strict `/^(?:[1-9]|1[01])$/` minor-privacy regex in `src/schema/tactic.ts`, mixes 11v11 match assumptions (`home`/`away`, single required `ball`, fixed `160`-char `CalloutBand`) with scrollable drill cards, and increases regression risk for existing player tactics.
+*   **Reason for Rejection:** Rejected on technical grounds: composing a separate `DrillSchema` over a shared `src/schema/diagram.ts` core keeps `TacticSchema` untouched and enforces separate validation boundaries for both domains.
 
-### Alternative D: Eager Single-Bundle Drill Registry (Copying `src/data/tactics/index.ts`)
+### Alternative D: Eager Single-Bundle Drill Registry or Two-Tier Theme Chunking (`loadDrill.ts`)
 
-*   **Pros**: Simplest code and synchronous route validation in `src/router.ts`.
-*   **Cons**: Forces 15-year-old players opening `#/` on mobile data to download coach drill modules they never view, and forces AI session-planning skills to scan dozens of full TypeScript files instead of a single compact index.
-*   **Reason for Rejection**: Rejected on performance and token-economics grounds: route-level `lazy()` splitting plus a lightweight `catalog.ts` and theme-grouped dynamic imports keep `#/` at `0 KB` drill overhead and keep AI token usage low.
+*   **Pros:** Eager registration in `src/router.ts` is simplest; two-tier per-theme dynamic `import()` shrinks the drill chunk slightly when a library exceeds 100+ drills.
+*   **Cons:** Eager loading forces 15-year-old players visiting `#/` to download coach drill modules; conversely, two-tier theme chunking adds up to 10 theme barrels, async `createResource` loading waterfalls on weak pitch-side reception, and extra failure states for a curated 30–100 drill library (`~20–60 KB` gzipped total).
+*   **Reason for Rejection:** Rejected on performance and simplicity grounds: route-level `lazy()` loading around one `src/data/drills/index.ts` keeps `#/` at `0 KB` drill overhead while making drill switching synchronous, paired with a generated `catalog.json` for low-token AI skill lookups.
 
 ### Alternative E: One Monolithic AI Coaching Skill
 
-*   **Pros**: Single skill file to maintain under `.agents/skills/`.
-*   **Cons**: Combines private local season-plan auditing with public repository drill authoring in one instruction set, increasing context size, trigger ambiguity, and the chance of private club or schedule details leaking into committed repo files.
-*   **Reason for Rejection**: Rejected on privacy and maintainability grounds: separating read-only local planning (`plan-training`) from public repo authoring (`create-drill`, `create-tactic`) enforces a clear procedural boundary between private files and git commits.
+*   **Pros:** Single skill file to maintain under `.agents/skills/`.
+*   **Cons:** Combines private local season-plan auditing with public repository drill authoring in one instruction set, increasing context size, trigger ambiguity, and the risk of private club or schedule details leaking into committed repo files.
+*   **Reason for Rejection:** Rejected on privacy and maintainability grounds: separating read-only local planning (`plan-training`) from public repo authoring (`create-drill`, `create-tactic`) enforces a procedural boundary between private files and git commits.
 
 ### Alternative F: Restricted V1 Primitives (0–1 Animated Ball / Straight-Only Wavy Dribble Arrows) or Mandatory Animation
 
-*   **Pros**: Keeping `stateAt.ts` single-ball and limiting wavy dribble arrows to straight segments reduces pure-engine geometry complexity and branch-coverage test surface; conversely, forcing animation on every drill would standardize playback controls.
-*   **Cons**: Limiting v1 to 0–1 animated ball prevents animating mirrored two-ball passing circuits (e.g., dual-side combination circuits), straight-only dribble arrows cannot show curved cone-slalom carries in static setups, and mandatory animation adds unnecessary authoring friction to warmups, rondos, and small-sided games.
-*   **Reason for Rejection**: Rejected by author: v1 supports both 1-phase static setups (without playback controls) and optional multi-phase circuits with `0..N` animated balls and curved Bézier wavy dribble arrows.
+*   **Pros:** Keeping `stateAt.ts` single-ball and limiting wavy dribble arrows to straight segments reduces pure-engine geometry code and branch-coverage test surface; forcing animation on every drill would standardize playback controls.
+*   **Cons:** Restricting v1 to `0–1` animated ball prevents animating mirrored two-ball passing circuits, straight-only dribble arrows cannot depict curved cone-slalom carries in static setups, and mandatory animation adds authoring overhead to warmups, rondos, and SSGs that read faster as 1-phase static diagrams.
+*   **Reason for Rejection:** Rejected on diagram-expressiveness and authoring-cost grounds: supporting both 1-phase static setups (without playback controls) and optional multi-phase circuits with `0..N` animated balls and curved Bézier wavy dribble arrows covers recurring drill patterns without penalizing simple setups.
 
 ### Alternative G: Muted Footer Link on `ThemeListView` or Dedicated `drills.html` Entrypoint
 
-*   **Pros**: A muted footer link makes `#/drills` reachable from the existing iOS Home Screen app in one tap; a separate `drills.html` + `drills.webmanifest` gives coaches a dedicated home-screen shortcut while keeping `#/` free of drill links.
-*   **Cons**: A footer link adds a coach-only surface to the player home view; a separate `drills.html` adds a second Vite HTML entry, a second web manifest, and dual-entry URL handling in routing and E2E tests.
-*   **Reason for Rejection**: Rejected by author: direct URLs (`#/drills`, `#/drills/<id>`), browser bookmarks, and WhatsApp links provide sufficient coach access while keeping `#/` and `vite.config.ts` completely clean.
+*   **Pros:** A muted footer link makes `#/drills` reachable from the existing iOS Home Screen app in one tap; a separate `drills.html` + `drills.webmanifest` gives coaches a dedicated home-screen shortcut while keeping `#/` free of drill links.
+*   **Cons:** A footer link adds a coach-only element to the player home view; a separate `drills.html` adds a second Vite HTML entry, a second web manifest, and dual-entry URL handling in routing and E2E tests.
+*   **Reason for Rejection:** Rejected on route-isolation and maintenance grounds: direct URLs (`#/drills`, `#/drills/<id>`), browser bookmarks, and WhatsApp links provide coach access while keeping `ThemeListView.tsx`, `manifest.webmanifest`, and Vite entrypoints single-page and player-focused.
 
 ### Alternative H: Key Coaching Points Above the Diagram or Mandatory Absence Variations on Warmups
 
-*   **Pros**: Placing coaching points above the diagram surfaces mid-drill teaching cues first; requiring `absenceVariations` on all drills uniformly simplifies schema validation.
-*   **Cons**: Placing text above the diagram forces coaches setting up cones before a session to scroll past paragraphs to see field dimensions and shape; mandating absence variations on queue warmups creates boilerplate.
-*   **Reason for Rejection**: Rejected by author: placing the SVG diagram directly under the compact header speeds up pitch-side setup, and requiring `absenceVariations` for all categories except `"warmup"` enforces absence planning where player counts actually affect drill structure.
+*   **Pros:** Placing coaching points above the diagram surfaces mid-drill teaching cues first; requiring `absenceVariations` on all drills uniformly simplifies schema validation.
+*   **Cons:** Placing text above the diagram forces coaches setting up cones before training to scroll past paragraphs to see field shape and dimensions; mandating absence variations on queue warmups creates boilerplate.
+*   **Reason for Rejection:** Rejected on pitch-side setup-speed and schema-ergonomics grounds: placing the metric SVG diagram directly under the header speeds up cone setup, and requiring `absenceVariations` on all categories except `"warmup"` enforces absence planning where player counts affect drill structure.
 
---------------------------------------------------------------------------------
+## Risks & Mitigations
+
+*   **Stale Hashed Chunks After Deploy & Weak Pitch-Side Reception:** Because Pelikirja uses route-level `lazy()` chunks with no Service Worker, a coach holding an older `index.html` across a GitHub Pages deploy can hit a 404 on replaced chunk hashes, or a weak signal can fail the initial `#/drills` chunk load.
+    *   *Mitigation:* Register a `sessionStorage`-guarded `vite:preloadError` reload handler in `src/main.tsx` to recover once from post-deploy chunk skew; rely on the existing root `<ErrorBoundary>` (`window.location.reload()`) if a second load fails; keep all drills in one route-lazy chunk so switching drills after load requires zero network requests; include brief drill summaries (title, duration, dimensions, player split, 1–2 cues) directly inside Track 1's WhatsApp session text.
+*   **Free-Text Privacy Leaks Beyond Format Regexes:** Universal regexes in Vitest catch dates, 24-hour clock times, emails, and Finnish phone numbers, but cannot catch proper nouns (real player names, club names, or venue names) typed into free-text fields or commit messages; `git revert` does not scrub leaked data from public git history.
+    *   *Mitigation:* Enforce human pre-commit review (`git diff` check per `AGENTS.md` Rule #3), keep private plans strictly in gitignored `context/` or outside the repo, and follow `AGENTS.md`'s `git filter-repo` history-rewrite incident protocol if private data ever enters public git history.
+*   **Catalog vs. Drill-Module Drift:** Maintaining `src/data/drills/catalog.json` manually alongside full drill modules invites stale metadata or broken links.
+    *   *Mitigation:* Generate `src/data/drills/catalog.json` deterministically from `src/data/drills/index.ts` via `npm run sync:drills` (`scripts/sync-drill-catalog.mjs`) and fail `npm test` whenever `catalog.json` diverges from `projectDrillCatalog(DRILLS)`.
+*   **Mobile SVG Rendering & Bundle Size Ceilings:** Excess entities in a single drill could degrade portrait mobile rendering, and unchecked library growth could approach the `< 2 MB` `dist/` cap.
+    *   *Mitigation:* Enforce per-drill entity upper bounds in `DrillSchema`, enforce catalog deduplication in `create-drill`, and monitor total uncompressed `dist/` against the existing `< 2 MB` CI gate.
 
 ## Non-Functional Requirements
 
 *   **Security & Minor Privacy:**
-    *   Pelikirja is a public GitHub repository and public GitHub Pages site. Season plans, period plans, club names, training venues, calendar dates/schedules, and real player names must never be committed to tracked files or published in `dist/`.
-    *   Private local plans read by `plan-training` must live strictly outside tracked git paths (the gitignored `context/` directory or an external local folder).
-    *   `TacticSchema` retains `/^(?:[1-9]|1[01])$/` unchanged. `DrillSchema` enforces a closed token-label allowlist `/^(?:|[1-9]|1[01]|[A-H]|J|MV|GK)$/` and Vitest runs automated leak-pattern checks rejecting dates, `HH:MM` times, email addresses, and phone numbers in drill text.
-    *   `zod` stays strictly in `devDependencies` (`AGENTS.md` Rule #4). CI adds a build check verifying `zod` is absent from `dist/`.
+    *   Season plans, period plans, club names, venues, calendar dates/schedules, and real player names must never be committed to tracked files or published in `dist/`.
+    *   `TacticSchema` retains `"1"`–`"11"` validation unchanged. `DrillSchema` enforces a closed token-label allowlist plus Vitest leak-pattern checks while staying pure and Node-free.
+    *   `zod` stays strictly in `devDependencies` (`AGENTS.md` Rule #4), enforced on every `npm run build` via a Rollup `generateBundle` plugin in `vite.config.ts`.
 *   **Performance, Bundle Size & AI Token Economics:**
-    *   Players loading `#/`, `#/theme/:id`, or `#/tactic/:id` download `0 KB` of Drill Library UI or drill data (enforced via SolidJS `lazy()` code splitting).
-    *   Total uncompressed `dist/` stays below the existing `< 2 MB` CI limit (`du -sb dist < 2097152` in `.github/workflows/deploy.yml`). At the curated target of `30–100` drills (`~3–5 KB` each = `~150–500 KB`), total `dist/` stays well within budget; CI logs a size breakdown and warns at `1.5 MB` (`75%`).
-    *   `src/data/drills/catalog.ts` stays compact (`~200–300 B`/drill = `~10–30 KB` for `30–100` drills) so both mobile filtering and Track 1 AI skill lookups remain fast and token-efficient (`~3–10k` tokens instead of scanning full TypeScript drill modules).
+    *   Players loading `#/`, `#/theme/:id`, or `#/tactic/:id` download `0 KB` of Drill Library UI or data (enforced by the Rollup `generateBundle` plugin traversing static `chunk.imports`).
+    *   Total uncompressed `dist/` stays below the existing `2 MB` (`2,097,152` bytes) CI limit in `.github/workflows/deploy.yml`. At the curated target of `30–100` drills (`~3–5 KB` uncompressed each = `~90–500 KB` uncompressed, `~20–60 KB` gzipped), drill data leaves over `1.3 MB` of uncompressed headroom under the `2 MB` cap.
+    *   Generated `src/data/drills/catalog.json` stays compact (`~200–300 B`/drill = `~6–30 KB` for `30–100` drills, roughly `~1.5–7.5k` input tokens) so Track 1 AI skills query all drills in one read.
 *   **Test Coverage & Static Verification:**
-    *   Pure engine and helper modules (`src/engine/geometry.ts`, `src/engine/stateAt.ts`, and any new pure drill filter module) stay DOM-free and covered at `≥ 85%` branch coverage in `vitest.config.ts`.
-    *   Playwright mobile E2E tests (`375×667`) stay scoped to fixed representative drill fixtures (filter/search, 1-phase static drill, multi-phase multi-ball drill, archived direct link, unknown drill not-found view) so CI runtime stays constant as the library grows.
+    *   Pure engine modules (`src/engine/geometry.ts`, `src/engine/stateAt.ts`) stay DOM-free and covered at `≥ 85%` branch coverage in `vitest.config.ts`. `src/data/drills/filter.ts` is unit-tested across all filter branches in `tests/unit/drills.validation.test.ts`.
+    *   Playwright mobile E2E tests (both `mobile-standard` `390×844` and `mobile-compact` `375×667` per `playwright.config.ts`) stay scoped to fixed representative drill fixtures so CI runtime stays constant as the library grows.
 *   **Rollout & Rollback:**
-    *   Implemented in three independently revertible phases (`Phase 1` Track 1 skills → `Phase 2A` shared diagram engine → `Phase 2B` Drill Library, `create-drill`, catalog link wiring, and pilot drills) with small commits (`AGENTS.md` Rule #1).
-    *   Any faulty phase can be rolled back cleanly with `git revert <commit>` and pushing to `main` (GitHub Pages HTTP cache refreshes in ~10 minutes).
-    *   Published drill IDs (`/^[a-z0-9-]+$/`) are treated as immutable external URL contracts; retiring a drill switches `status` to `"archived"` rather than deleting the ID, keeping older WhatsApp links working.
+    *   Implemented in three sequential phases (`Phase 1` → `Phase 2A` → `Phase 2B`) with small commits (`AGENTS.md` Rule #1).
+    *   Each phase can be reverted in reverse deployment order (`Phase 2B` before `Phase 2A`) with `git revert <commit>` and a push to `main` (GitHub Pages HTTP cache refreshes in ~10 minutes).
+    *   Published drill IDs (`/^[a-z0-9-]+$/`) are immutable external URL contracts; retiring a drill switches `status` to `"archived"` rather than deleting the ID.
 
---------------------------------------------------------------------------------
+## Additional Resources
 
-### Additional Resources
+*   Existing architecture and contracts: [playbook.md](./playbook.md)
+*   Repository rules and privacy constraints: [AGENTS.md](../../AGENTS.md)
+*   Team tactical principles: [game-principles/SKILL.md](../../.agents/skills/game-principles/SKILL.md)
+*   Multilingual coaching glossary: [football-dictionary/SKILL.md](../../.agents/skills/football-dictionary/SKILL.md) and [glossary.md](../../.agents/skills/football-dictionary/references/glossary.md)
 
-*   Existing architecture and contracts: `docs/designs/playbook.md`
-*   Repository rules and privacy constraints: `AGENTS.md`
-*   Team tactical principles: `.agents/skills/game-principles/SKILL.md`
-*   Multilingual coaching glossary: `.agents/skills/football-dictionary/SKILL.md` and `.agents/skills/football-dictionary/references/glossary.md`
+## Future Improvements
 
-### Future Improvements
-
-*   **Lightweight offline caching (`vite-plugin-pwa`, network-first):** Add only if coaches experience real pitch-side connectivity failures despite self-contained WhatsApp session summaries.
-*   **Optional grid-local drill geometry helpers (`src/data/drillBuilders.ts`):** Pure helpers analogous to `createFormation` (mapping `0..width, 0..height` local grid coordinates + auto-corner cones into `68×105 m` pitch coordinates) if authoring dozens of small-area drills reveals repetitive coordinate math.
+*   **Lightweight offline caching (`vite-plugin-pwa`, network-first):** Add only if coaches experience pitch-side connectivity failures despite WhatsApp summaries and single-chunk drill loading.
+*   **Full-screen diagram expansion toggle:** Revisit if pitch-side testing shows coaches want a dedicated full-screen view for multi-phase passing circuits beyond the inline `PitchCanvas` + `CalloutBand` + `PlaybackControls` card layout.
+*   **Optional grid-local drill geometry helpers (`src/data/drillBuilders.ts`):** Pure helpers analogous to `createFormation` (mapping `0..width, 0..height` grid-local coordinates into `68×105 m` pitch coordinates) if authoring dozens of small-area drills reveals repetitive coordinate math.
 *   **Dedicated coach home-screen entrypoint (`drills.html` + `drills.webmanifest`):** Revisit if browser bookmarks and WhatsApp links prove too slow during pitch-side transitions.
 
 --------------------------------------------------------------------------------
 
 ## Detailed Implementation Plan
 
-All changes execute in three sequential, independently revertible phases (`Phase 1` → `Phase 2A` → `Phase 2B`) with small commits per `AGENTS.md` Rule #1.
+All changes execute in three sequential phases (`Phase 1` → `Phase 2A` → `Phase 2B`) with small commits per `AGENTS.md` Rule #1.
 
 ### Target Files to Create/Modify
 
@@ -319,181 +303,217 @@ All changes execute in three sequential, independently revertible phases (`Phase
 
 ##### 1. `.agents/skills/football-dictionary/references/glossary.md` (Modify)
 
-*   **Type / Scope**: Coaching terminology reference (Markdown)
-*   **Proposed Changes**: Append a new `## 9. Training & Drill Terms` table defining canonical Finnish (`fi`) and English (`en`) terms with `kebab-case` keys for drill and planning concepts: `cone` (*tötsä*), `joker` (*jokeri, neutraali pelaaja*), `mini-goal` (*pienmaali*), `passing-circuit` (*syöttökierto*), `rondo` (*rondo, pallonhallintaneliö*), `small-sided-game` (*pienpeli*), `positional-game` (*pelipaikkakohtainen hallintapeli*), `learning-objective` (*oppimistavoite*), `coaching-key-points` (*valmentajan avainasiat*), `drill-flow` (*harjoitteen kulku*), `variation` (*variaatio*), `progression` (*progressio*), `absence-adaptation` (*poissaolosovitus*), `period-plan` (*jaksosuunnitelma*), and `session-plan` (*harjoitussuunnitelma*).
+*   **Type / Scope:** Coaching terminology reference (Markdown)
+*   **Proposed Changes:** Append a 4-column `## 9. Training & Drill Terms` table (`| Key | en | fi | Context |`) defining canonical Finnish (`fi`) and English (`en`) terms with unique `kebab-case` keys:
+    *   `warmup` (*alkulämmittely*), `passing` (*syöttäminen*), `cone` (*tötsä*), `joker` (*jokeri, neutraali pelaaja*), `mini-goal` (*pienmaali*), `passing-circuit` (*syöttökierto*), `rondo` (*rondo, pallonhallintaneliö*), `small-sided-game` (*pienpeli*), `positional-game` (*pelipaikkakohtainen hallintapeli*), `learning-objective` (*oppimistavoite*), `coaching-key-points` (*valmentajan avainasiat*), `drill-flow` (*harjoitteen kulku*), `variation` (*variaatio*), `drill-progression` (*progressio* — distinct from existing Section 5 key `progression` = *eteneminen*), `absence-adaptation` (*poissaolosovitus*), `period-plan` (*jaksosuunnitelma*), and `session-plan` (*harjoitussuunnitelma*).
 
 ##### 2. `.agents/skills/create-tactic/SKILL.md` (Modify)
 
-*   **Type / Scope**: AI authoring skill (Markdown)
-*   **Proposed Changes**: Narrow frontmatter `description` and body scope strictly to player-facing match tactics under `src/data/tactics/`, removing the word *"drill"* so drill requests route to `create-drill` instead of `create-tactic`.
+*   **Type / Scope:** AI authoring skill (Markdown)
+*   **Proposed Changes:** Narrow frontmatter `description` and body scope to player-facing match tactics under `src/data/tactics/`, removing the word *"drill"* so drill requests route to `create-drill` instead of `create-tactic`.
 
-##### 3. `.agents/skills/plan-training/SKILL.md` (Create)
+##### 3. `package.json` (Modify — Phase 1)
 
-*   **Type / Scope**: Local AI coaching skill (Markdown, read-only on repo)
-*   **Proposed Changes**: Create a compact, club-agnostic skill grounded in `../game-principles/SKILL.md` and `../football-dictionary/SKILL.md` covering three local workflows:
-    1.  **Period & season plan audit:** Read local drafts strictly from outside tracked git paths (the gitignored `context/` directory or an explicit external path), check coverage and conflicts against `game-principles`, and propose progressive weekly focus steps with concrete touchline-observable cues (binary/visual on-pitch behaviors verifying learning before switching periods).
-    2.  **Session assembly & WhatsApp output:** Read `src/data/drills/catalog.ts` (once Phase 2B lands; operate in plain-text mode during Phase 1) to select active drills matching theme, category, and tonight's expected headcount without scanning full drill modules. Verify every referenced drill ID exists in the catalog, check `git status` / `git log` to warn if any linked drill is uncommitted or unpushed (reminding of GitHub Pages' ~10-minute cache), and output a self-contained Finnish WhatsApp session message placing each drill's title, duration, dimensions, player split, and 1–2 key cues directly above its `#/drills/<id>` URL (built from the configured or git-remote GitHub Pages base URL).
-    3.  **Privacy firewall:** Explicitly forbid writing or staging private plans, club names, training dates/venues, or player names inside tracked repository paths.
+*   **Type / Scope:** Package metadata (JSON)
+*   **Proposed Changes:** Add `"homepage": "https://koskeans.github.io/pelikirja/"` as the single public base URL read by `plan-training` when formatting WhatsApp `#/drills/<id>` links. (Do not add `"sync:drills"` until Phase 2B.)
+
+##### 4. `.agents/skills/plan-training/SKILL.md` (Create)
+
+*   **Type / Scope:** Local AI coaching skill (Markdown, read-only on repo)
+*   **Proposed Changes:** Create a club-agnostic skill referencing `../game-principles/SKILL.md` and `../football-dictionary/SKILL.md` covering three local workflows:
+    *   **Period & season plan audit:** Read local drafts only from outside tracked git paths (gitignored `context/` or an external folder path). Check coverage and conflicts against `game-principles`, and propose progressive weekly steps with observable on-pitch cues (binary/visual behaviors verifying learning before switching periods).
+    *   **Session assembly & WhatsApp output:** When `src/data/drills/catalog.json` does not yet exist (Phase 1), emit plain-text Finnish session plans. Once `catalog.json` exists (Phase 2B), read only `catalog.json` to match active drills by primary/secondary theme, category, and session headcount.
+    *   **Link verification & privacy firewall:** Confirm every emitted drill ID exists in `catalog.json`, inspect `git status` / `git log` to warn if any linked drill is uncommitted or unpushed (noting GitHub Pages' ~10-minute cache), build `#/drills/<id>` URLs from `package.json`'s `"homepage"`, and format the Finnish WhatsApp message with each drill's title, duration, dimensions, player split, and 1–2 cues directly above its URL. Forbid writing or staging private plans, club names, dates, venues, or player names inside tracked repository paths.
 
 #### Phase 2A — Shared Diagram Core & Pure Engine Extensions
 
-##### 4. `src/model/diagram.ts` (Create)
+##### 5. `src/schema/diagram.ts` (Create)
 
-*   **Type / Scope**: Runtime TypeScript model (`zod`-free)
-*   **Proposed Changes**: Define shared runtime interfaces and defaults imported by engine, renderer, and data modules without pulling `zod` into browser bundles: `DiagramTeam` (`"home" | "away" | "joker"`), `ConeColor` (`"red" | "yellow" | "blue" | "white" | "orange"`), `ConeSpec`, `ZoneSpec` (`x`, `y`, `width`, `height`, optional `label`, `showDimensions`, `cornerCones`), `MiniGoalSpec` (`x`, `y`, `rotation`, optional `width`), `DiagramEquipment`, `FacingSpec` (extending current union with `{ ballIndex: number }`), `DiagramPlayerEntity`, `MoveSpec`, `BallSpec`, `DiagramAnnotationSpec` (`marking`, `gap`, `runArrow`, `passArrow`, `dribbleArrow` with optional `via`), `DiagramPhase`, `DiagramScene`, `DiagramSequence`, `DEFAULT_DURATION_MS` (`1800`), `DEFAULT_AUTO_ADVANCE_DELAY_MS` (`2500`), and `DEFAULT_BALL_OFFSET` (`{ x: 0, y: -1.2 }`).
+*   **Type / Scope:** Dev-only shared Zod diagram schemas & `z.infer` types
+*   **Proposed Changes:**
+    *   Extract shared Zod primitives and types: `PointSchema`, `CameraBoxSchema`, `PitchModeSchema`, `HalfSideSchema`, `TeamRoleSchema`, `DiagramTeamSchema` (`"home" | "away" | "joker"`), `ConeColorSchema` (`"red" | "yellow" | "blue" | "white" | "orange"`), `ConeSchema`, `ZoneSchema` (`label` max `40` chars, optional `showDimensions`, optional `cornerCones`), `MiniGoalSchema` (`width` `1..8`, `rotation` `-360..360`), `DiagramEquipmentSchema`, `FacingSpecSchema`, `MoveSpecSchema`, `BallSpecSchema`, and `DiagramAnnotationSpecSchema` (adding `passArrow` and `dribbleArrow` with optional off-curve Bézier `via` and `Point | { playerId }` endpoints for `from` and `to`).
+    *   Define explicit TypeScript contracts:
+        *   `DiagramScene`: `{ title?: string; pitchMode: PitchMode; halfSide?: HalfSide; homeRole?: TeamRole; cameraBox?: CameraBox; players: readonly DiagramPlayerEntity[]; equipment?: DiagramEquipment }`.
+        *   `DiagramSequence`: `{ players: readonly DiagramPlayerEntity[]; phases: readonly DiagramPhase[] }` where `DiagramPhase` accepts `balls?: readonly BallSpec[]`, optional `durationMs?: number`, `moves`, optional `facings`, and optional `annotations`.
+    *   Export `validateDiagramBoundsAndRefs(scene, phases, ctx, { checkAllPlayers: boolean })` enforcing `viewBox` containment (using `isPointInBox`, `isBoxInBox`, and `miniGoalCorners`) and valid player references, preserving the exact error substrings `'Unknown playerId "..."'` and `"outside active viewBox"` asserted by existing tests.
 
-##### 5. `src/schema/tactic.ts` (Modify)
+##### 6. `src/schema/tactic.ts` (Modify)
 
-*   **Type / Scope**: Dev-only Zod schema (TypeScript)
-*   **Proposed Changes**: Re-export shared base types and default constants from `src/model/diagram.ts` to eliminate duplicated constants while keeping `TacticSchema`, `PlayerEntitySchema` (`/^(?:[1-9]|1[01])$/`, `"home" | "away"`), singular `PhaseSchema.ball`, `CalloutBand` length caps (`50` / `160`), `ThemePlaylistSchema`, and `validatePlaybook()` behavior strictly unchanged.
+*   **Type / Scope:** Dev-only Zod schema (TypeScript)
+*   **Proposed Changes:** Import shared schemas and `validateDiagramBoundsAndRefs(..., { checkAllPlayers: false })` from `src/schema/diagram.ts`. Delete unused constants (`DEFAULT_DURATION_MS`, `DEFAULT_AUTO_ADVANCE_DELAY_MS`, `DEFAULT_BALL_OFFSET`) while re-exporting all existing types (`PitchMode`, `HalfSide`, `CameraBox`, `Point`, `TeamRole`, `FacingSpec`, `MoveSpec`, `BallSpec`) for backward compatibility with `ThemeListView.tsx` and `PitchModeGlyph.tsx`. Keep `TacticSchema` (`"home" | "away"`, `/^(?:[1-9]|1[01])$/`, single required `ball`, `title <= 50`, `instruction <= 160`), `ThemePlaylistSchema`, and `validatePlaybook()` behavior unchanged.
 
-##### 6. `src/engine/geometry.ts` (Modify)
+##### 7. `src/engine/geometry.ts` (Modify)
 
-*   **Type / Scope**: Pure geometry engine (zero DOM deps, `≥ 85%` branch coverage)
-*   **Proposed Changes**: Add three pure exported helpers:
+*   **Type / Scope:** Pure geometry engine (zero DOM dependencies, `≥ 85%` branch coverage)
+*   **Proposed Changes:** Add four pure exported helpers:
     *   `isBoxInBox(inner: CameraBox, outer: CameraBox): boolean`: checks all four corners of `inner` lie inside `outer`.
-    *   `computeVisualScale(viewBox: CameraBox): number`: returns `1` when `Math.min(viewBox.width, viewBox.height) >= 36` (keeping existing full/half tactics pixel-identical) and linearly scales down clamped to `[0.55, 1]` for smaller drill grids (`10–36 m`).
-    *   `wavyArrowPath(from: Point, to: Point, via?: Point, amplitude?: number, wavelength?: number): string`: samples deterministic points along either a straight segment or quadratic Bézier curve (`via`), offsets alternate samples along the unit perpendicular normal vector with clamped density on tight curves, and leaves a short straight terminal segment so SVG arrowheads align cleanly with the end tangent.
+    *   `miniGoalCorners(goal: { x: number; y: number; rotation: number; width?: number }): [Point, Point, Point, Point]`: computes the 4 metric corners in order `[frontLeft, frontRight, backRight, backLeft]` from goal-mouth midpoint `(x, y)`, default `width = 2.5 m`, fixed net depth `1.0 m`, and clockwise `rotation` (`0°` faces `-y`, net extends toward `+y`).
+    *   `computeVisualScale(viewBox: CameraBox): number`: returns `1.0` when `Math.min(viewBox.width, viewBox.height) >= 36` and scales linearly down to `0.55` at `10 m` (`clamp(0.55 + ((minDim - 10) / 26) * 0.45, 0.55, 1.0)`).
+    *   `wavyArrowPath(from: Point, to: Point, via?: Point, amplitude?: number, wavelength?: number, tailLength?: number): string`: generates a deterministic SVG wavy path along a straight segment or quadratic Bézier curve (off-curve control point `via`) with a straight terminal tail (`default tailLength = 1.0`, `amplitude = 0.45`, `wavelength = 2.0`). Returns `""` when `from === to`, falls back to a straight segment when `via === from` or `via === to`, and falls back to a straight line when total path length `< 2.5 * (wavelength / 2)`.
 
-##### 7. `src/engine/stateAt.ts` (Modify)
+##### 8. `src/engine/stateAt.ts` (Modify)
 
-*   **Type / Scope**: Pure animation engine (zero DOM deps, `≥ 85%` branch coverage)
-*   **Proposed Changes**: Generalize `stateAt(sequence: DiagramSequence, phaseIndex: number, progress: number): FrameState` while remaining structurally compatible with `Tactic`. Import `DEFAULT_BALL_OFFSET` from `src/model/diagram.ts`. Normalize singular `phase.ball` vs. `phase.balls` (`0..N` balls) into `FrameState.balls: Point[]` (preserving `FrameState.ball?: Point` as `balls[0]` for existing tactic callers). Support `team: "joker"` fallback angle (`90°`), deterministic facing when `balls.length === 0` (movement heading if moving, else team fallback) or `balls.length > 1` (`balls[0]` unless `{ ballIndex }` specified), and resolve `passArrow` and `dribbleArrow` annotations alongside `marking`, `gap`, and `runArrow`.
+*   **Type / Scope:** Pure animation engine (zero DOM dependencies, `≥ 85%` branch coverage)
+*   **Proposed Changes:**
+    *   Export `diagramStateAt(sequence: DiagramSequence, phaseIndex: number, progress: number, defaultFocus = true): DiagramFrameState` outputting `players: Record<string, DiagramResolvedPlayer>` (with `team: DiagramTeam` and `focus: player.focus ?? defaultFocus`), `balls: Point[]` (`0..N` balls), and `annotations: DiagramResolvedAnnotation[]`.
+    *   Have existing `stateAt(tactic: Tactic, phaseIndex: number, progress: number): FrameState` delegate to `diagramStateAt` (normalizing `balls: [phase.ball]`, `defaultFocus = false`) and attach required `ball: frame.balls[0]` so existing tactic callers and tests keep strict TypeScript compatibility with zero duplicated interpolation logic.
+    *   Team fallback angles: `home → 0°`, `away → 180°`, `joker → 90°`. On `0`-ball phases, both `spec === undefined` and `spec === "ball"` fall back without throwing (`startDeg` uses team fallback angle; `endDeg` uses movement heading if the player moved, else team fallback angle). When `balls.length >= 1`, default/`"ball"` facing targets `balls[0]`.
+    *   Resolve `passArrow` and `dribbleArrow` `{ playerId }` endpoints from `startPositions` for `from` and `endPositions` for `to` (matching `ball.inFlight`), setting `toIsPlayer: true` whenever `to` is `{ playerId }`.
 
-##### 8. `src/engine/playback.ts` (Modify)
+##### 9. `src/engine/playback.ts` (Modify)
 
-*   **Type / Scope**: Reactive playback controller (SolidJS)
-*   **Proposed Changes**: Narrow the input parameter type from `Tactic` to `{ phases: readonly { durationMs?: number; autoAdvanceDelayMs?: number }[] }` and import default timing constants from `src/model/diagram.ts` so both `TacticPlayerView` and multi-phase `DrillDetailView` reuse the exact same playback loop.
+*   **Type / Scope:** Reactive playback controller (SolidJS)
+*   **Proposed Changes:** Narrow the input parameter type from `Tactic` to `{ phases: readonly { durationMs?: number }[] }` so both `TacticPlayerView` and multi-phase `DrillDetailView` reuse `createPlaybackController` directly.
 
-##### 9. `src/components/PitchCanvas.tsx` (Modify)
+##### 10. `src/components/PitchCanvas.tsx` (Modify)
 
-*   **Type / Scope**: SolidJS inline SVG renderer
-*   **Proposed Changes**: Generalize `PitchCanvasProps` to accept `scene: DiagramScene` (keeping `tactic` compatibility or adapting `TacticPlayerView`) + `frame: () => FrameState` + optional `showGrid`. Generate a unique per-instance SVG `<defs>` ID prefix via SolidJS `createUniqueId()` so marker and shadow IDs never collide. Add arrowhead markers for `passArrow` (solid dark stroke), `runArrow` (dashed dark stroke), and `dribbleArrow` (wavy dark path via `wavyArrowPath`). Scale `BLEED`, stroke widths, player tokens, cones, and balls via `computeVisualScale(baseBox())`. Add static `equipment` rendering layer (marked rectangular zones with dynamic-width auto-derived dimension pill when `showDimensions: true` + optional corner cones, standalone colored cones, rotated mini-goals). Render `joker` players as amber/yellow `#facc15` circles with curved arms and dark `#0a0b0d` upright text. Render balls via `<For each={props.frame().balls}>` keeping `data-testid="ball"` on the first ball (`index === 0`) for backward compatibility with existing E2E tests.
+*   **Type / Scope:** SolidJS inline SVG renderer
+*   **Proposed Changes:**
+    *   Standardize `PitchCanvasProps` to `{ scene: DiagramScene; ariaLabel?: string; frame: () => DiagramFrameState; showGrid?: () => boolean }` with `aria-label={props.ariaLabel ?? props.scene.title ?? ""}`.
+    *   Compute `scale = computeVisualScale(baseBox())` and `bleed = Math.max(1.6, 2 * scale)`. Scale player tokens (`scale(0.7 * scale)`), ball radius (`0.85 * scale`), cones (`r = 0.55 * scale`), arrow strokes (`0.26 * scale` for `passArrow`/`dribbleArrow`, `0.22 * scale` for `runArrow`), and `<marker>` dimensions (`markerUnits="userSpaceOnUse"`, `markerWidth = 1.5 * scale`, `markerHeight = 1.5 * scale`).
+    *   Read player opacity from `pos().focus ? 1 : 0.45` (instead of raw `Boolean(player.focus)`). Render `joker` tokens as amber `#f59e0b` circles with curved arms and dark `#0a0b0d` outline/text (independent of `homeRole`).
+    *   Add static `equipment` layer below annotations: marked rectangular zones (zone `label` centered inside top edge; `showDimensions` pill `"<w> × <h> m"` centered on bottom edge; optional corner cones), standalone cones (`red: #ef4444`, `yellow: #facc15`, `blue: #3b82f6`, `white: #f8fafc`, `orange: #f97316`), and rotated mini-goals (3-sided net polygon via `miniGoalCorners()`).
+    *   Render `passArrow` (solid `#0a0b0d`), `runArrow` (dashed `#0a0b0d`), and `dribbleArrow` (wavy `#0a0b0d` via `wavyArrowPath(..., 0.45 * scale, 2.0 * scale, 1.0 * scale)`). When `toIsPlayer` is true on `passArrow`/`dribbleArrow`, shorten the end along the final tangent (`via -> to` or `from -> to`) by `1.6 * scale` m (skip shortening if chord length `<= 2.2 * scale` m) so arrowheads stay visible outside player tokens.
+    *   Render balls via `<For each={props.frame().balls}>` with `data-testid="ball"` on index `0` and `data-testid="ball-${i}"` for `i > 0`.
 
-##### 10. `src/components/TacticPlayerView.tsx` (Modify)
+##### 11. `src/components/TacticPlayerView.tsx` (Modify)
 
-*   **Type / Scope**: SolidJS component
-*   **Proposed Changes**: Update the `PitchCanvas` prop call site if renamed from `tactic` to `scene`, with zero visual or behavioral changes to player tactic playback.
+*   **Type / Scope:** SolidJS component
+*   **Proposed Changes:** Pass `scene={props.tactic}` to `PitchCanvas`, preserving existing player-facing tactic layout and behavior.
 
-##### 11. `tests/unit/stateAt.test.ts` (Modify)
+##### 12. `tests/unit/stateAt.test.ts` (Modify)
 
-*   **Type / Scope**: Vitest unit tests
-*   **Proposed Changes**: Add deterministic unit tests for `isBoxInBox`, `computeVisualScale` (`68×105`, `68×56`, `20×15`, `10×10`), `wavyArrowPath` (straight, curved `via`, degenerate zero-length path), `stateAt` with `0` balls, `2+` simultaneous balls, `{ ballIndex }` facing, `joker` fallback angle, and `passArrow`/`dribbleArrow` resolution, keeping `geometry.ts` and `stateAt.ts` above `85%` branch coverage.
+*   **Type / Scope:** Vitest unit tests
+*   **Proposed Changes:** Add unit tests covering:
+    *   `isBoxInBox`, `miniGoalCorners` (`0°`, `90°`, `180°`, `270°`), `computeVisualScale` (`68×105`, `68×56`, `20×15`, `10×10`), and `wavyArrowPath` (straight, curved `via`, zero-length, `via === from|to`, short-distance fallback).
+    *   `diagramStateAt` with `0` balls (both omitted and explicit `facing: "ball"` on stationary and moving players), `2+` simultaneous balls, `joker` fallback angle, `defaultFocus = true` vs `focus: false`, `passArrow`/`dribbleArrow` snapshot resolution (`startPositions` → `endPositions`, `toIsPlayer`), and `stateAt` backward compatibility.
+    *   Keep `geometry.ts` and `stateAt.ts` above `85%` branch coverage.
 
-#### Phase 2B — Drill Schema, Lazy Drill Library, Skills Wiring, Pilot Drills & CI Guards
-
-##### 12. `src/model/drill.ts` (Create)
-
-*   **Type / Scope**: Runtime TypeScript model (`zod`-free)
-*   **Proposed Changes**: Define runtime drill types and Finnish UI label maps: `DRILL_THEME_IDS` (`high-press`, `build-up`, `pocket-play`, `superiority`, `progression`, `finishing`, `defending`, `transitions`, `passing`, `warmup`), `DRILL_THEME_LABELS_FI`, `DRILL_CATEGORY_IDS` (`warmup`, `passing-circuit`, `rondo`, `positional`, `ssg`, `finishing`), `DRILL_CATEGORY_LABELS_FI`, `DrillStatus` (`"active" | "archived"`), `DrillSetup`, `DrillAbsenceVariation`, `DrillDiagram`, `Drill`, and `DrillCatalogEntry`.
+#### Phase 2B — Drill Schema, Route-Lazy Drill Library, Skills, Pilot Drills & Guards
 
 ##### 13. `src/schema/drill.ts` (Create)
 
-*   **Type / Scope**: Dev-only Zod validation & privacy lint module
-*   **Proposed Changes**: Define `DrillSchema`, `DrillCatalogEntrySchema`, and `validateDrillLibrary(drills, catalog): string[]`. Enforce:
-    *   URL-safe `id` (`/^[a-z0-9-]+$/`), unique IDs, valid `supersededBy` references, and exact parity between `catalog` entries and full `drills`.
-    *   Closed token label regex `/^(?:|[1-9]|1[01]|[A-H]|J|MV|GK)$/` on all drill players.
-    *   `minPlayers <= idealPlayers <= maxPlayers`; `absenceVariations.min(1)` on all categories except `"warmup"`; non-empty phase `title` and `instruction` whenever `diagram.phases.length > 1`.
-    *   Spatial bounds checks (`isPointInBox` / `isBoxInBox`) against `getPitchViewBox()` for all focus players, cones, zones, mini-goals, balls, and arrows.
-    *   Privacy leak scanner over drill titles, IDs, objectives, coaching points, flow, setup, and variations rejecting calendar date patterns (`YYYY-MM-DD`, `DD.MM.YYYY`), clock times (`HH:MM`), email addresses, and phone numbers.
+*   **Type / Scope:** Dev-only pure Zod validation & privacy lint module (Node-free)
+*   **Proposed Changes:** Import `DRILL_THEME_IDS` and `DRILL_CATEGORY_IDS` from `src/data/drills/labels.ts` (`z.enum(...)`) and define `DrillSchema`, `DrillPhaseSchema`, `z.infer` types, pure `projectDrillCatalog(drills)` (sorting by `a.id.localeCompare(b.id, "en")`), and `validateDrillLibrary(drills, catalogJson): string[]`. Enforce:
+    *   URL-safe unique `id` (`/^[a-z0-9-]+$/`), `title` (`1..80` chars), `status` (`"active" | "archived"`), `secondaryThemes` (max `2` unique items distinct from `themeId`), and exact parity between `catalogJson` and `projectDrillCatalog(drills)`.
+    *   Structured fields: `objective` (`1..220` chars), `coachingPoints` (`2..6` non-empty strings), `flow` (`min(1)`), `setup` (`dimensionsLabel` non-empty, `minPlayers <= idealPlayers <= maxPlayers` positive integers, optional positive `durationMin`, `equipmentSummary` `min(0)`), `absenceVariations` (`min(1)` for all categories except `"warmup"`), and `progressions` (`min(0)`).
+    *   Closed token label allowlist `/^(?:|[1-9]|1[01]|[A-H]|J|MV|GK)$/` and `validateDiagramBoundsAndRefs(..., { checkAllPlayers: true })` (checking all drill players regardless of `focus`).
+    *   Per-drill entity upper bounds: max `4` balls per phase, `30` total cones (counting `4` cones per zone with `cornerCones`), `8` zones, `12` mini-goals, `20` arrows per phase, and `1..10` phases. `DrillPhaseSchema` accepts optional positive integer `durationMs` and enforces `title` (`1..50` chars) and `instruction` (`1..160` chars) on every phase when `diagram.phases.length > 1`.
+    *   Universal privacy leak scanner over `id`, `title`, `objective`, `coachingPoints`, `flow`, `setup.dimensionsLabel`, `setup.equipmentSummary`, `absenceVariations`, `progressions`, and phase `title`/`instruction`, rejecting: ISO date `/\b\d{4}-\d{2}-\d{2}\b/`, Finnish date `/\b\d{1,2}\.\d{1,2}\.\d{4}\b/`, 24-hour clock time `/\b(?:[01]\d|2[0-3]):[0-5]\d\b/` (does not match `"1:30"` ratios), email `/\b[^\s@]+@[^\s@]+\.[^\s@]+\b/`, and Finnish phone `/\b(?:\+358|0[45]\d)[\s-]?\d{3}[\s-]?\d{3,4}\b/` (does not match `"4-2-3-1"` formations).
 
-##### 14. `src/engine/drillFilter.ts` (Create)
+##### 14. `src/data/drills/labels.ts` (Create)
 
-*   **Type / Scope**: Pure catalog filter helper (zero DOM deps, `≥ 85%` branch coverage)
-*   **Proposed Changes**: Export `filterDrillCatalog(entries: readonly DrillCatalogEntry[], filter: DrillFilterQuery): DrillCatalogEntry[]` filtering by optional `themeId`, optional `category`, optional numeric `playerCount` (`minPlayers <= N <= maxPlayers`), case-insensitive `searchText` (matching `title` and `objective`), and `includeArchived` (default `false`).
+*   **Type / Scope:** Runtime Finnish UI label maps (`zod`-free)
+*   **Proposed Changes:** Export canonical ID tuples and Finnish UI maps:
+    *   `DRILL_THEME_IDS` and `DRILL_THEME_LABELS_FI`: `high-press: "Korkea prässi"`, `build-up: "Pelin avaaminen"`, `pocket-play: "Taskupeli"`, `superiority-concepts: "Edun käsitteet"`, `progression: "Eteneminen"`, `finishing: "Maalinteko"`, `defending: "Puolustaminen"`, `transitions: "Tilanteenvaihdot"`, `passing: "Syöttäminen"`, `warmup: "Alkulämmittely"`.
+    *   `DRILL_CATEGORY_IDS` and `DRILL_CATEGORY_LABELS_FI`: `warmup: "Alkulämmittely"`, `passing-circuit: "Syöttökierto"`, `rondo: "Rondo"`, `positional: "Hallintapeli"`, `ssg: "Pienpeli"`, `finishing: "Viimeistely"`.
 
-##### 15. `src/data/drills/catalog.ts` (Create)
+##### 15. `src/data/drills/filter.ts` (Create)
 
-*   **Type / Scope**: Compact Drill Catalog metadata index
-*   **Proposed Changes**: Export `DRILL_CATALOG: readonly DrillCatalogEntry[]` and `DRILL_CATALOG_BY_ID` containing only compact metadata (~250 B/drill: `id`, `title`, `status`, `themeId`, `category`, `minPlayers`, `idealPlayers`, `maxPlayers`, `dimensionsLabel`, `isAnimated`, `objective`). Consumed both by `DrillLibraryView` and by Track 1 `plan-training` / `create-drill` skills.
+*   **Type / Scope:** Pure UI catalog filter helper (`zod`-free)
+*   **Proposed Changes:** Export `DrillFilterQuery` (`{ themeId?: DrillThemeId; category?: DrillCategoryId; playerCount?: number; searchText?: string; includeArchived?: boolean }`) and `filterDrillCatalog(drills: readonly Drill[], query: DrillFilterQuery): Drill[]`. Exclude `status === "archived"` unless `includeArchived === true`; match `themeId` against `drill.themeId` or `drill.secondaryThemes`; ignore `playerCount` if `undefined`, `NaN`, or `<= 0` (otherwise require `minPlayers <= playerCount <= maxPlayers`); trim `searchText` and match `title` and `objective` using `.toLocaleLowerCase("fi")`.
 
-##### 16. `src/data/drills/loadDrill.ts` (Create)
+##### 16. `src/data/drills/<theme>/<id>.ts` (Create — 4 active pilot drills)
 
-*   **Type / Scope**: Theme-grouped lazy loader (TypeScript)
-*   **Proposed Changes**: Export `loadDrillById(id: string): Promise<Drill | undefined>` using `DRILL_CATALOG_BY_ID[id]` to look up `themeId` and dynamically `import()` only the matching theme barrel (`./themes/<themeId>.ts`), ensuring bounded Vite chunk count and zero eager loading on player routes.
+*   **Type / Scope:** Typed Drill data modules (`import type { Drill } from "../../../schema/drill"`)
+*   **Proposed Changes:** Author 4 club-agnostic Finnish active pilot drills exercising all schema and rendering capabilities (no synthetic archived drill in production):
+    *   `src/data/drills/warmup/cone-activation-pairs.ts`: 1-phase static `0`-ball warmup with colored cones and dimension labels (`absenceVariations` omitted to test the `"warmup"` exemption).
+    *   `src/data/drills/pocket-play/rondo-4v4-plus-4.ts`: 1-phase static `4v4+4` rondo with marked zone (`showDimensions: true`, corner cones), amber `joker` team, `secondaryThemes: ["superiority-concepts", "transitions"]`, pass arrows, and required absence variations.
+    *   `src/data/drills/transitions/ssg-5v3-plus-jokers.ts`: 2-phase transition small-sided game with central zone, rotated mini-goals, wide jokers, `secondaryThemes: ["superiority-concepts", "progression"]`, pass/run arrows, and required absence variations.
+    *   `src/data/drills/passing/passing-circuit-diamond-double.ts`: multi-phase, `2`-ball simultaneous passing circuit with colored cones, station labels (`A`–`F`), solid pass arrows, dashed run arrows, curved Bézier wavy dribble arrow, and required absence variations.
 
-##### 17. Pilot Canonical Drills & Theme Barrels (`src/data/drills/...`) (Create)
+##### 17. `src/data/drills/index.ts` (Create)
 
-*   **Type / Scope**: Typed Drill data modules (4 pilot drills + 4 theme barrels)
-*   **Proposed Changes**: Author 4 canonical, club-agnostic Finnish pilot drills exercising every schema and rendering capability:
-    *   `src/data/drills/warmup/cone-activation-pairs.ts` + `src/data/drills/themes/warmup.ts`: 1-phase static `0`-ball warmup with colored cones and dimension markings (verifies optional `absenceVariations` on `"warmup"`).
-    *   `src/data/drills/pocket-play/rondo-4v4-plus-4.ts` + `src/data/drills/themes/pocket-play.ts`: 1-phase static `4v4+4` rondo with marked rectangular zone (`showDimensions: true`, corner cones), 3rd `joker` team, pass arrows, and required absence variations.
-    *   `src/data/drills/transitions/ssg-5v3-plus-jokers.ts` + `src/data/drills/themes/transitions.ts`: 2-phase transition small-sided game with central zone, mini-goals/goals, wide jokers, pass/run arrows, and required absence variations.
-    *   `src/data/drills/passing/passing-circuit-diamond-double.ts` + `src/data/drills/themes/passing.ts`: multi-phase, `2`-ball simultaneous passing circuit with colored cones, station labels (`A`–`F`), solid pass arrows, dashed run arrows, curved Bézier wavy dribble arrow, and required absence variations.
+*   **Type / Scope:** Route-lazy Drill Registry (TypeScript)
+*   **Proposed Changes:** Export `DRILLS: readonly Drill[]` and `DRILLS_BY_ID: Readonly<Record<string, Drill>>` imported only inside the lazy-loaded `DrillLibraryView` and `DrillDetailView` modules (never imported by `App.tsx`, `router.ts`, or player views).
 
-##### 18. `src/router.ts` (Modify)
+##### 18. `scripts/sync-drill-catalog.mjs`, `src/data/drills/catalog.json` & `package.json` (Create / Modify — Phase 2B)
 
-*   **Type / Scope**: Hash router (SolidJS)
-*   **Proposed Changes**: Extend `Route` union with `{ kind: "drills" }` (`#/drills`) and `{ kind: "drill"; id: string }` (`#/drills/<slug>`). Add `navigateToDrills()` and `navigateToDrill(id)`. Parse `#/drills/<id>` purely from the URL slug without importing drill data modules so `router.ts` adds `0 KB` of drill payload to the main player bundle.
+*   **Type / Scope:** Zero-dependency Node 20 catalog generator, generated JSON catalog & npm script
+*   **Proposed Changes:**
+    *   Create `scripts/sync-drill-catalog.mjs` using already-installed Vite (`createServer({ server: { middlewareMode: true }, appType: "custom" })` + `ssrLoadModule("/src/data/drills/index.ts")` and `/src/schema/drill.ts`'s `projectDrillCatalog`) to write pretty-printed, `id`-sorted JSON (`~200–300 B`/drill) to `src/data/drills/catalog.json` for Track 1 AI skills (zero new npm dependencies, runs natively on Node 20).
+    *   Generate initial `src/data/drills/catalog.json` covering the 4 active pilot drills.
+    *   Update `package.json` in Phase 2B to add `"sync:drills": "node scripts/sync-drill-catalog.mjs"`.
 
-##### 19. `src/components/DrillLibraryView.tsx` (Create)
+##### 19. `src/router.ts` (Modify)
 
-*   **Type / Scope**: Lazy-loaded SolidJS component
-*   **Proposed Changes**: Render the mobile-first Drill Library browse screen at `#/drills`: compact header, one-handed filter bar (theme selector, category selector, numeric headcount input, keyword search, `"Näytä arkistoidut"` toggle), result count, and scannable cards showing title, Finnish theme/category badges, `dimensionsLabel`, `min–max pel.`, and an `"Animoitu"` pill when `isAnimated` is true (no inline SVG thumbnails).
+*   **Type / Scope:** Hash router (SolidJS)
+*   **Proposed Changes:** Extend `Route` union with `{ kind: "drills" }` (`/^\/drills\/?$/`) and `{ kind: "drill"; id: string }` (`/^\/drills\/([^/]+)$/`). Add `navigateToDrills()` and `navigateToDrill(id)`. Use a shared `safeDecode(segment)` helper wrapping `decodeURIComponent` in `try/catch` across `/theme/`, `/tactic/`, and `/drills/` branches (returning the raw undecoded slug for `#/drills/<bad>` so the inline not-found state renders it, and falling back to `{ kind: "home" }` on malformed `/theme/` or `/tactic/`). Do not import `src/data/drills/` in `router.ts`.
 
-##### 20. `src/components/DrillDetailView.tsx` (Create)
+##### 20. `src/main.tsx` (Modify)
 
-*   **Type / Scope**: Lazy-loaded SolidJS component
-*   **Proposed Changes**: Load the requested drill via `createResource(() => props.drillId, loadDrillById)`, rendering loading state, `DrillNotFoundView` when undefined, or the vertically scrollable pitch-side Drill Card in strict Decision 3/3 Option C order:
-    1.  Compact header (`Harjoitteet` Back → `#/drills`, Title, Theme + Category badges, quick `dimensionsLabel · min–max pel.` chips, `"Arkistoitu"` banner with link to `supersededBy` if archived, `?` legend toggle explaining solid pass / dashed run / wavy dribble / yellow joker).
-    2.  `PitchCanvas` diagram slot (1-phase static hides `CalloutBand` and `PlaybackControls`; multi-phase renders compact step/play controls + phase cue + expand button opening a full-screen `100dvh` overlay reusing `PitchCanvas` + `CalloutBand` + `PlaybackControls`, plus dev-only `DevCoordGrid` toggle).
+*   **Type / Scope:** Application bootstrap (TypeScript)
+*   **Proposed Changes:** Register `window.addEventListener("vite:preloadError", (event) => ...)` guarding `sessionStorage` with `try/catch` (matching `src/storage/seenTactics.ts`) using timestamp key `"pelikirja:preload-reload-at"`. Call `event.preventDefault()` and `window.location.reload()` only if no reload occurred within the last `15_000 ms`, allowing any immediate repeat failure to propagate to the root `<ErrorBoundary>`.
+
+##### 21. `src/components/DrillLibraryView.tsx` (Create)
+
+*   **Type / Scope:** Lazy-loaded SolidJS component
+*   **Proposed Changes:** Render the mobile Drill Library browse screen at `#/drills` using `DRILLS` and `filterDrillCatalog`:
+    *   Header and stacked mobile filter controls with explicit test IDs: theme selector (`data-testid="drill-filter-theme"`, matching primary and secondary themes), category selector (`data-testid="drill-filter-category"`), numeric headcount input (`data-testid="drill-filter-players"`), and Finnish keyword search (`data-testid="drill-filter-search"`).
+    *   Active result count and text-only list rows (`data-testid="drill-card-<id>"`, no inline SVG thumbnails) displaying title, Finnish theme/category badges, `dimensionsLabel`, `min–max pel.`, and an `"Animoitu"` badge when `diagram.phases.length > 1`. Archived drills are excluded from browse.
+
+##### 22. `src/components/DrillDetailView.tsx` (Create)
+
+*   **Type / Scope:** Lazy-loaded SolidJS component
+*   **Proposed Changes:** Resolve `DRILLS_BY_ID[props.drillId]` synchronously. If undefined, render an inline Finnish not-found view (`data-testid="drill-not-found"`) showing `props.drillId` and a button navigating to `#/drills`. Otherwise render the vertically scrollable portrait card (`.drill-detail-shell`) in fixed order:
+    1.  Header (`Harjoitteet` Back → `#/drills`, Title, Theme + Category badges, `dimensionsLabel` and `min–max pel.` metadata chips, `"Arkistoitu"` banner if `status === "archived"`, and `?` button `data-testid="drill-legend-toggle"` toggling a collapsible symbol legend for solid pass / dashed run / wavy dribble / amber joker).
+    2.  Diagram slot (`.drill-diagram-slot`): renders `PitchCanvas` with `scene={drill.diagram}`, `ariaLabel={drill.title}`, `diagramStateAt` frame signal, and dev-only `DevCoordGrid` toggle (mounted for both 1-phase and multi-phase drills). Omits `CalloutBand` and `PlaybackControls` on 1-phase static drills; mounts existing `CalloutBand` (passing `title={activePhase().title ?? ""}` and `instruction={activePhase().instruction ?? ""}`) and `PlaybackControls` directly beneath `PitchCanvas` on multi-phase drills.
     3.  `Opetettavat avainasiat ja oppimistavoite` (`objective` + `coachingPoints`).
     4.  `Harjoitteen kulku` (numbered `flow` steps).
-    5.  `Järjestelyt ja välineet` (`setup` dimensions, `min / ihanne / max` players, duration, equipment list).
-    6.  `Poissaolot ja pelaajamäärävariaatiot` (`absenceVariations`) and `Progressiot` (`progressions`).
+    5.  `Järjestelyt ja välineet` (`setup` dimensions, `min / ihanne / max` players, optional duration, equipment list).
+    6.  `Poissaolot, pelaajamäärävariaatiot ja progressiot` (`absenceVariations` cards + `progressions` list).
 
-##### 21. `src/components/DrillNotFoundView.tsx` (Create)
+##### 23. `src/App.tsx` (Modify)
 
-*   **Type / Scope**: Lazy-loaded SolidJS component
-*   **Proposed Changes**: Display a clear Finnish not-found message showing the requested drill ID and a primary button navigating to `#/drills` (never redirecting silently to player `#/`).
+*   **Type / Scope:** Root SolidJS app router shell
+*   **Proposed Changes:** Lazily import `DrillLibraryView` and `DrillDetailView` via SolidJS `lazy(() => import("./components/DrillLibraryView").then((m) => ({ default: m.DrillLibraryView })))` (and likewise for `DrillDetailView`) inside `<Suspense>` under the existing root `<ErrorBoundary>`. Mount `DrillDetailView` inside `<Match when={activeDrillId()} keyed>` so navigating between `#/drills/<id1>` and `#/drills/<id2>` remounts the view and resets playback state. Leave `ThemeListView` (`#/`) unchanged (zero drill links) and restrict `seenStore.markSeen` to tactics.
 
-##### 22. `src/App.tsx` (Modify)
+##### 24. `src/styles/app.css` (Modify)
 
-*   **Type / Scope**: Root SolidJS app router shell
-*   **Proposed Changes**: Lazily import `DrillLibraryView` and `DrillDetailView` via SolidJS `lazy()` and mount them inside `<Suspense>` matches for `{ kind: "drills" }` and `{ kind: "drill" }`. Keep `ThemeListView` (`#/`) completely untouched (zero drill links) and ensure `seenStore.markSeen` runs only on tactic routes.
+*   **Type / Scope:** Application stylesheet (CSS)
+*   **Proposed Changes:** Add scoped styles for `.drill-detail-shell`, filter controls, metadata chips, collapsible symbol legend, `"Arkistoitu"` banner, inline not-found state, and absence variation cards. Include scoped SVG sizing overrides (`.drill-detail-shell .pitch-wrapper { flex: 0 0 auto; }` and `.drill-detail-shell .pitch-svg { width: 100%; height: auto; max-height: 55dvh; }`) while leaving `.player-shell` (`100dvh`) styles unchanged.
 
-##### 23. `src/styles/app.css` (Modify)
+##### 25. `.agents/skills/create-drill/SKILL.md` (Create)
 
-*   **Type / Scope**: Application stylesheet (CSS)
-*   **Proposed Changes**: Add dedicated classes for scrollable drill cards, filter controls, quick spec chips, symbol legend popover, archived notice banner, absence variation cards, and the full-screen multi-phase diagram overlay while preserving existing `100dvh` tactic player styles untouched.
+*   **Type / Scope:** AI drill-authoring skill (Markdown)
+*   **Proposed Changes:** Create a guided workflow mirroring `create-tactic`: (1) load `game-principles` and `football-dictionary`, (2) inspect `src/data/drills/catalog.json` first (primary and secondary themes) and propose extending an existing canonical drill with a variation/progression before creating a new entry, (3) author the typed drill module + `src/data/drills/index.ts` export using canonical Finnish terms and the closed label allowlist, (4) run `npm run sync:drills` to regenerate `catalog.json`, (5) confirm zero club/schedule/player leaks, and (6) run `npm run typecheck && npm test`.
 
-##### 24. `.agents/skills/create-drill/SKILL.md` (Create)
+##### 26. `vite.config.ts` (Modify)
 
-*   **Type / Scope**: AI drill-authoring skill (Markdown)
-*   **Proposed Changes**: Create a guided workflow mirroring `create-tactic`: (1) load `game-principles` and `football-dictionary`, (2) search `src/data/drills/catalog.ts` first and propose extending an existing canonical drill with a variation/progression before creating a new entry, (3) author the typed drill module + theme barrel + catalog entry using canonical Finnish terms and closed label allowlist, (4) verify zero private club/schedule/player leaks, and (5) run `npm run typecheck && npm test`.
+*   **Type / Scope:** Vite / Rollup build configuration (TypeScript)
+*   **Proposed Changes:** Add a Rollup `generateBundle` plugin that normalizes module IDs to `/`, locates every `chunk.isEntry` chunk, recursively traverses static `chunk.imports` (excluding `chunk.dynamicImports`), and fails `npm run build` if: (a) any emitted chunk contains `node_modules/zod/`, or (b) any static chunk reachable from an entry chunk contains `src/data/drills/`, `DrillLibraryView`, or `DrillDetailView`.
 
-##### 25. `AGENTS.md` (Modify)
+##### 27. `AGENTS.md` (Modify)
 
-*   **Type / Scope**: Repository developer & agent guide (Markdown)
-*   **Proposed Changes**: Document the `src/model/` (`zod`-free) vs. `src/schema/` (dev-only) boundary, the closed drill token-label allowlist, the local-only `context/` boundary for Track 1 coaching plans, and the "Adding a New Drill" step-by-step checklist.
+*   **Type / Scope:** Repository developer & agent guide (Markdown)
+*   **Proposed Changes:** Document the shared `src/schema/diagram.ts` + `z.infer`/`import type` pattern, the closed drill token-label allowlist, the local-only `context/` boundary for Track 1 plans, and the "Adding a New Drill" checklist (`npm run sync:drills`, `npm run typecheck && npm test`).
 
-##### 26. `vitest.config.ts` (Modify)
+##### 28. `tests/unit/drills.validation.test.ts` (Create)
 
-*   **Type / Scope**: Vitest test & coverage configuration
-*   **Proposed Changes**: Add `"src/engine/drillFilter.ts"` to `coverage.include` alongside `geometry.ts` and `stateAt.ts` under the existing `branches: 85` threshold.
+*   **Type / Scope:** Vitest schema, catalog parity, privacy & filter unit tests
+*   **Proposed Changes:**
+    *   Import `DRILLS` from `src/data/drills/index.ts` and `catalogJson` from `src/data/drills/catalog.json`; assert `validateDrillLibrary(DRILLS, catalogJson)` returns zero errors (verifying exact catalog parity directly inside `npm test`).
+    *   Test `filterDrillCatalog()` across primary/secondary themes, category, valid/invalid `playerCount`, trimmed Finnish `searchText`, and active-only exclusion using an inline in-memory archived drill fixture.
+    *   Add negative fixtures verifying `DrillSchema` rejects disallowed labels, dates, 24-hour clock times (while accepting `"1:30"` ratios), emails, Finnish phone numbers (while accepting `"4-2-3-1"` formations), out-of-bounds cones/zones/rotated mini-goals, exceeding entity caps, missing `absenceVariations` on non-warmup drills, and `CalloutBand`-overflowing multi-phase text.
 
-##### 27. `tests/unit/drills.validation.test.ts` (Create)
+##### 29. `tests/e2e/smoke.spec.ts` (Modify)
 
-*   **Type / Scope**: Vitest schema, privacy & filter unit tests
-*   **Proposed Changes**: Import all theme drill modules and `DRILL_CATALOG`, assert `validateDrillLibrary()` returns zero errors, test `filterDrillCatalog()` across theme/category/playerCount/searchText/includeArchived branches, and add negative fixtures verifying `DrillSchema` rejects real names/disallowed labels, calendar dates/clock times/emails/phones, out-of-bounds cones/zones/mini-goals, missing `absenceVariations` on non-warmup drills, and catalog-vs-drill mismatches.
-
-##### 28. `tests/e2e/smoke.spec.ts` (Modify)
-
-*   **Type / Scope**: Playwright mobile E2E suite (`375×667`)
-*   **Proposed Changes**: Preserve all existing player-playbook assertions and add mobile E2E tests covering: (a) player `#/` shows zero drill links, (b) `#/drills` filters by theme, player count, keyword, and archived toggle, (c) 1-phase static drill renders `PitchCanvas` without playback controls, (d) multi-phase multi-ball drill steps through phases and opens/closes the fullscreen overlay cleanly, (e) archived direct link renders the drill with `"Arkistoitu"` banner, and (f) unknown `#/drills/nonexistent-drill` renders `DrillNotFoundView` with a working link to `#/drills`.
-
-##### 29. `.github/workflows/deploy.yml` (Modify)
-
-*   **Type / Scope**: GitHub Actions CI & Pages deployment workflow
-*   **Proposed Changes**: Extend the post-build verification step to: (1) print main-bundle vs. total `dist/` byte breakdown, (2) emit a GitHub Actions warning if uncompressed `dist/` exceeds `1572864` bytes (`1.5 MB`) while keeping the hard failure at `2097152` bytes (`2 MB`), and (3) assert that no emitted JS file under `dist/assets/` bundles `zod` (failing the build if found).
+*   **Type / Scope:** Playwright mobile E2E suite (`mobile-standard` `390×844` and `mobile-compact` `375×667`)
+*   **Proposed Changes:** Preserve existing player-playbook assertions and add mobile E2E tests covering:
+    *   Player `#/` renders zero drill links, and opening `#/drills/<id>` does not mutate `localStorage` `pelikirja:seen-tactics:v1`.
+    *   `#/drills` filters the 4 active pilot drills by primary/secondary theme, headcount, and keyword (`drill-filter-*`, `drill-card-*`).
+    *   1-phase static drill renders `PitchCanvas` without `CalloutBand` or `PlaybackControls` and toggles the symbol legend (`drill-legend-toggle`).
+    *   Multi-phase 2-ball passing circuit steps through phases via `PlaybackControls` with `CalloutBand` visible and `data-testid="ball"` + `data-testid="ball-1"` present.
+    *   Unknown `#/drills/nonexistent-drill` and malformed `#/drills/%E0%A4%A` render `data-testid="drill-not-found"` with a working link back to `#/drills`.
 
 ### Verification Plan
 
-*   **Typechecking**: `npm run typecheck` (`tsc --noEmit`) must pass with zero errors across both player and drill modules.
-*   **Unit, Schema, Privacy & Coverage Tests**: `npm test` (`vitest run --coverage`) must pass all existing tactic tests plus new diagram engine, `drillFilter`, `DrillSchema`, catalog-parity, and privacy leak-guard tests, maintaining `≥ 85%` branch coverage on `src/engine/geometry.ts`, `src/engine/stateAt.ts`, and `src/engine/drillFilter.ts`.
-*   **Production Build & Bundle Guard**: `npm run build` must produce uncompressed `dist/` under `2 MB` (`2097152` bytes), keep the main player entry chunk free of Drill Library code (verified via Vite build manifest / chunk inspection), and contain zero `zod` code in `dist/assets/`.
-*   **Mobile E2E Smoke Tests**: `npm run test:e2e` (`playwright test` at `375×667`) must pass all existing player flows and the new `#/drills` browse/filter, 1-phase static drill, multi-phase multi-ball drill + fullscreen overlay, archived direct-link, and drill-not-found flows.
-*   **Track 1 Skill Dry-Run Verification (Manual)**: Run `plan-training` against a local draft plan in gitignored `context/` to verify `game-principles` gap detection, progressive weekly cues, accurate `#/drills/<id>` links from `catalog.ts`, unpushed-drill warnings, and `git status` remaining completely clean of private files.
+*   **Typechecking:** `npm run typecheck` (`tsc --noEmit`) must pass with zero errors across both player and drill modules without requiring `@types/node`.
+*   **Unit, Schema, Catalog Parity, Privacy & Coverage Tests:** `npm test` (`vitest run --coverage`) must pass all existing tactic tests plus new diagram geometry/engine, `filterDrillCatalog`, `DrillSchema`, `catalog.json` parity, archived-fixture, and privacy leak-guard tests, maintaining `≥ 85%` branch coverage on `src/engine/geometry.ts` and `src/engine/stateAt.ts`.
+*   **Catalog Generation:** `npm run sync:drills` (`node scripts/sync-drill-catalog.mjs`) must execute cleanly on Node 20 and produce zero git diff on `src/data/drills/catalog.json` when drills are unchanged.
+*   **Production Build & Rollup Bundle Guard:** `npm run build` must succeed with the Rollup `generateBundle` plugin confirming zero `zod` modules in `dist/` and `0 KB` of Drill Library code reachable statically from `#/`, and uncompressed `dist/` under `2 MB` (`2,097,152` bytes).
+*   **Mobile E2E Smoke Tests:** `npm run test:e2e` (`playwright test` across `390×844` and `375×667`) must pass all existing player flows and the new `#/drills` browse/filter, 1-phase static drill, multi-phase 2-ball drill, `seenTactics` non-mutation, and unknown/malformed drill not-found flows.
+*   **Track 1 Skill Dry-Run Verification (Manual):** Run `plan-training` in a local AI coding CLI against a local draft plan in gitignored `context/` to check `game-principles` gap detection, progressive weekly cues, catalog-matched `#/drills/<id>` links built from `package.json` `homepage` + `catalog.json`, unpushed-drill warnings, and `git status` staying free of private files.
 
 --------------------------------------------------------------------------------
 
