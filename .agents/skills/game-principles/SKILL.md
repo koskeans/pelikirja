@@ -84,10 +84,6 @@ A **pocket** is the space surrounded by **4 opponents**. A player receiving in o
 - **Defensive priorities:**
   1. **Win the ball**.
   2. **Deny passes in behind**.
-- **Defending roles (1st / 2nd / 3rd defender — must be visible in every drill and tactic):**
-  - **1st defender (pressure):** Presses the ball carrier, forces play wide, and uses cover shadow to block central passes.
-  - **2nd defender (cover/support):** Supports behind the 1st defender, closes passing lanes, and steps in if beaten.
-  - **3rd defender (controlling/balance):** Positions strictly **goal-side** in the **goal–player–ball triangle** (between attacker and own goal, never ball-side ahead of the attacker), marking and controlling both the opponent and space in behind while seeing both ball and player.
 - **1v1 & box defending:**
   - **Force play wide**.
   - **Center-back closes the "gate"** (positioned between the cross trajectory and the goal).
@@ -104,13 +100,36 @@ A **pocket** is the space surrounded by **4 opponents**. A player receiving in o
 
 ---
 
-## Tactical Checklist (Apply to Every Proposal & Tactic)
+## 7. Center of the Game Roles (Attacking & Defending)
 
-Before finalizing any tactical idea, diagram, or phase sequence, verify:
+Every drill and tactic diagram must reflect realistic **center of the game** (*pelin keskus*) roles in player spacing, body orientation (`facing`), and coaching cues:
 
-1. **Superiority:** How is superiority created against the next line (by carrying or by movement)? Which advantage type(s) are used?
-2. **Pockets & 3rd man:** If a player receives in a pocket, is it front pocket (turn), back pocket / near next line (1-touch to 3rd man), or dropped into the line (bounce pass)? Is support sharp and facing forward?
-3. **Spacing & lanes:** Any conga line? Are winger and fullback staggered across width and half-space?
-4. **Rest-defense:** Are `+1` defenders behind the ball and the `#10` pocket protected if possession is lost?
-5. **Final third (if attacking):** Are we getting into the box with 4–5 players boldly and threatening in behind?
-6. **Defending & transitions:** Do defending phases respect compactness (far winger tucked), goal-side positioning, CBs central / `#6`/`#8` cover, closing the "gate", 5s counter-press (2 nearest), and forward-first recovery?
+### Attacking Roles
+
+1. **1st attacker (ball carrier):** Progresses by driving into empty space or passing forward, engages the next line, fixes a defender, takes on `1v1`, or finishes.
+2. **2nd attacker (support — forms of support for the ball carrier):** Moves out of cover shadow (*no conga line*) to open passing lanes across all **forms of support for the ball carrier** (*pallollisen pelaajan tuen eri muodot*):
+   - **Wide / lateral support:** Opening a clean passing lane out wide to stretch the opponent horizontally.
+   - **Forward / pocket support:** Offering a vertical lane between the lines or in a pocket, reading front pocket (turn) vs. back pocket (one-touch lay-off to third man).
+   - **Support underneath / behind the ball:** Providing a safe drop/bounce angle to draw pressure, retain possession, or switch play.
+   - Continuous scanning and open body shape before receiving.
+3. **3rd attacker (depth, width & third man):** Stretches the opponent's shape via far-side width and runs in behind, times sharp third-man movements, enters the box boldly, or maintains rest-defense (`+1` & `#10` pocket protection).
+
+### Defending Roles
+
+1. **1st defender (pressure):** Applies immediate pressure on the ball carrier, forces play wide (*curved press*), uses cover shadow to block central passes, and looks to win the ball.
+2. **2nd defender (cover/support):** Supports behind the 1st defender at covering distance, closes passing lanes into pockets and the center, and steps in if the 1st defender is beaten.
+3. **3rd defender (controlling/balance):** Positions strictly **goal-side** in the **goal–player–ball triangle** (between the marked attacker and own goal, never ball-side ahead of the attacker), marking and controlling both the opponent and space in behind while keeping both ball and player in view, and maintaining compactness from the weak side (*CBs central*, *far winger tucked*).
+
+---
+
+## Tactical Checklist (Apply to Every Proposal, Drill & Tactic)
+
+Before finalizing any tactical idea, drill, diagram, or phase sequence, verify:
+
+1. **Center of the game roles:** Are attacking roles (1st ball carrier, 2nd support across wide/forward/underneath forms of support, 3rd depth/third-man/balance) and defending roles (1st pressure, 2nd cover, 3rd controlling defender strictly goal-side in the goal–player–ball triangle) clearly visible in positions and body angles?
+2. **Superiority:** How is superiority created against the next line (by carrying or by movement)? Which advantage type(s) are used?
+3. **Pockets & 3rd man:** If a player receives in a pocket, is it front pocket (turn), back pocket / near next line (1-touch to 3rd man), or dropped into the line (bounce pass)? Is support sharp and facing forward?
+4. **Spacing & lanes:** Any conga line? Are winger and fullback staggered across width and half-space?
+5. **Rest-defense:** Are `+1` defenders behind the ball and the `#10` pocket protected if possession is lost?
+6. **Final third (if attacking):** Are we getting into the box with 4–5 players boldly and threatening in behind?
+7. **Defending & transitions:** Do defending phases respect compactness (far winger tucked), goal-side positioning, CBs central / `#6`/`#8` cover, closing the "gate", 5s counter-press (2 nearest), and forward-first recovery?

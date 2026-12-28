@@ -98,6 +98,11 @@ Concept-keyed multilingual football dictionary for Pelikirja.
 | `third-man-run` | third-man run | kolmannen pelaajan liike | Timed run by the third player to receive the bounce/lay-off in stride |
 | `support-run` | support run | tukiliike | Movement to offer a close, forward-facing passing option |
 | `support-run-sharpness` | sharpness of the support run | tukiliikkeen terävyys | Speed, timing, and decisiveness of the supporting run |
+| `center-of-the-game` | center of the game | pelin keskus | Active ball zone where 1st/2nd/3rd attacking and defending roles operate |
+| `first-attacker` | 1st attacker, ball carrier | 1. hyökkääjä, pallollinen | Player in possession deciding to drive, pass, take on 1v1, or finish |
+| `second-attacker` | 2nd attacker, supporting player | 2. hyökkääjä, tuki pallolliselle | Player providing immediate passing support to the ball carrier |
+| `forms-of-support` | forms of support for the ball carrier | pallollisen pelaajan tuen eri muodot | Opening passing lanes wide/laterally, forward (between lines/pockets), and underneath/behind the ball |
+| `third-attacker` | 3rd attacker | 3. hyökkääjä | Far/deep attacker creating width, depth in behind, third-man runs, box occupation, or rest-defense |
 | `forward-play` | forward play | eteenpäin pelaaminen | Immediately progressing upward once facing forward |
 | `player-movement` | player movement | liikkuminen | Creating superiority off the ball by moving into space or pockets |
 | `dropping-into-line` | dropping into the line to be bypassed | valuminen ohitettavaan linjaan | Moving down into the opponent line to receive and bounce back |
@@ -152,6 +157,8 @@ Concept-keyed multilingual football dictionary for Pelikirja.
 | `covering` | covering | paikkaaminen, paikkaa | `#6`/`#8` dropping to cover center when a center-back steps out |
 | `goal-side` | goal-side (between opponent and goal) | pelaajan ja maalin välissä | Core 1v1 and box defending positioning rule |
 | `goal-player-ball-triangle` | goal–player–ball triangle | maali–pelaaja–pallo-kolmio | Controlling defender's positioning seeing both the ball and the marked attacker while staying goal-side |
+| `first-defender` | 1st defender, pressing defender | 1. puolustaja, paine | Nearest defender applying pressure, forcing wide, and blocking central lanes with cover shadow |
+| `second-defender` | 2nd defender, covering defender | 2. puolustaja, tuki, varmistus | Supporting defender behind the 1st defender closing passing lanes and covering if beaten |
 | `controlling-defender` | 3rd defender, controlling defender | 3. puolustaja, kontrolloiva rooli | Far/deep defender providing balance, marking, and controlling space in behind in the goal–player–ball triangle |
 | `marking` | marking | vartiointi | Tracking and staying tight to an assigned opponent |
 | `zonal-defending` | zonal defending | aluepuolustaminen | Defending spaces and passing lanes rather than pure man-marking |
