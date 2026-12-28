@@ -12,7 +12,7 @@ export const rondo4v4Plus4: Drill = {
   coachingPoints: [
     "Skannaa ennen syöttöä: kääntyminen etutaskussa vai yhden kosketuksen seinä kolmannelle pelaajalle.",
     "Älä jää samaan pystykaistaan ('ei possujunaa') — tarjoa kulma ja avoin peliasento.",
-    "Pallonmenetyksessä 2 lähintä prässää välittömästi (5 s sääntö).",
+    "Pallonmenetyksessä 2 lähintä prässää välittömästi (5 s sääntö) ja 3. puolustaja kontrolloi linjaa maali–pelaaja–pallo-kolmiossa.",
     "Jokeri pelaa laadukkaalla 1–2 kosketuksen rytmillä kohti vapaata puolta.",
   ],
   flow: [
@@ -71,14 +71,14 @@ export const rondo4v4Plus4: Drill = {
       { id: "j-bottom", team: "joker", label: "J", start: { x: 14, y: 20 }, facing: 0 },
       { id: "j-left", team: "joker", label: "J", start: { x: 4, y: 12 }, facing: 90 },
       { id: "j-right", team: "joker", label: "J", start: { x: 24, y: 12 }, facing: 270 },
-      { id: "h-6", team: "home", label: "6", start: { x: 10, y: 16 }, facing: 0 },
-      { id: "h-8", team: "home", label: "8", start: { x: 18, y: 15 }, facing: 315 },
-      { id: "h-10", team: "home", label: "10", start: { x: 14, y: 11.5 }, facing: 180 },
-      { id: "h-9", team: "home", label: "9", start: { x: 19, y: 8 }, facing: 225 },
-      { id: "a-1", team: "away", label: "6", start: { x: 11.5, y: 13.5 }, facing: 160 },
-      { id: "a-2", team: "away", label: "8", start: { x: 16.5, y: 13 }, facing: 200 },
-      { id: "a-3", team: "away", label: "4", start: { x: 12.5, y: 8.5 }, facing: 180 },
-      { id: "a-4", team: "away", label: "3", start: { x: 17, y: 9.5 }, facing: 190 },
+      { id: "h-6", team: "home", label: "6", start: { x: 9.5, y: 16.5 }, facing: 0 },
+      { id: "h-8", team: "home", label: "8", start: { x: 19, y: 15.5 }, facing: 315 },
+      { id: "h-10", team: "home", label: "10", start: { x: 14, y: 12 }, facing: 180 },
+      { id: "h-9", team: "home", label: "9", start: { x: 19.5, y: 9.5 }, facing: 225 },
+      { id: "a-1", team: "away", label: "6", start: { x: 12.5, y: 16.5 }, facing: 160 },
+      { id: "a-2", team: "away", label: "8", start: { x: 16.5, y: 14 }, facing: 200 },
+      { id: "a-3", team: "away", label: "4", start: { x: 12, y: 9.5 }, facing: 165 },
+      { id: "a-4", team: "away", label: "3", start: { x: 17.5, y: 7.2 }, facing: 195 },
     ],
     phases: [
       {
@@ -88,6 +88,16 @@ export const rondo4v4Plus4: Drill = {
           { type: "attached", playerId: "j-bottom", offset: { x: 0, y: -1.0 } },
         ],
         annotations: [
+          {
+            type: "marking",
+            fromPlayerId: "a-3",
+            toPlayerId: "h-10",
+          },
+          {
+            type: "marking",
+            fromPlayerId: "a-4",
+            toPlayerId: "h-9",
+          },
           {
             type: "passArrow",
             from: { playerId: "j-bottom" },

@@ -84,6 +84,10 @@ A **pocket** is the space surrounded by **4 opponents**. A player receiving in o
 - **Defensive priorities:**
   1. **Win the ball**.
   2. **Deny passes in behind**.
+- **Defending roles (1st / 2nd / 3rd defender — must be visible in every drill and tactic):**
+  - **1st defender (pressure):** Presses the ball carrier, forces play wide, and uses cover shadow to block central passes.
+  - **2nd defender (cover/support):** Supports behind the 1st defender, closes passing lanes, and steps in if beaten.
+  - **3rd defender (controlling/balance):** Positions strictly **goal-side** in the **goal–player–ball triangle** (between attacker and own goal, never ball-side ahead of the attacker), marking and controlling both the opponent and space in behind while seeing both ball and player.
 - **1v1 & box defending:**
   - **Force play wide**.
   - **Center-back closes the "gate"** (positioned between the cross trajectory and the goal).

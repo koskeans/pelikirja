@@ -151,6 +151,8 @@ Concept-keyed multilingual football dictionary for Pelikirja.
 | `closing-the-gate` | closing the "gate" | "portin" sulkeminen, toppari sulkee "portin" | Center-back positioning between the cross trajectory and the goal |
 | `covering` | covering | paikkaaminen, paikkaa | `#6`/`#8` dropping to cover center when a center-back steps out |
 | `goal-side` | goal-side (between opponent and goal) | pelaajan ja maalin välissä | Core 1v1 and box defending positioning rule |
+| `goal-player-ball-triangle` | goal–player–ball triangle | maali–pelaaja–pallo-kolmio | Controlling defender's positioning seeing both the ball and the marked attacker while staying goal-side |
+| `controlling-defender` | 3rd defender, controlling defender | 3. puolustaja, kontrolloiva rooli | Far/deep defender providing balance, marking, and controlling space in behind in the goal–player–ball triangle |
 | `marking` | marking | vartiointi | Tracking and staying tight to an assigned opponent |
 | `zonal-defending` | zonal defending | aluepuolustaminen | Defending spaces and passing lanes rather than pure man-marking |
 | `tracking-a-run` | tracking a run | juoksun seuraaminen | Matching an opponent's off-the-ball run toward goal |
