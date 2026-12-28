@@ -65,6 +65,23 @@
     "objective": "Harjoitella pelattavaksi liikkumista (3. hyökkääjän rooli) tyhjiin neljänneksiin, pallollisen pelaajan tuen eri muotoja sekä jatkuvaa skannausta ja kolmannen pelaajan käyttöä."
   },
   {
+    "id": "ssg-3v3-four-corners",
+    "title": "Kulmapeli 3v3–4v4 (pelattavaksi liikkuminen ja neljä kulmaa)",
+    "themeId": "pocket-play",
+    "secondaryThemes": [
+      "progression",
+      "transitions"
+    ],
+    "category": "ssg",
+    "status": "active",
+    "minPlayers": 6,
+    "idealPlayers": 6,
+    "maxPlayers": 10,
+    "dimensionsLabel": "22 × 22 m (kulmaruudut 4 × 4 m)",
+    "animated": false,
+    "objective": "Harjoitella pelattavaksi liikkumista (3. hyökkääjän rooli) vapaisiin kulmaruutuihin, pallollisen pelaajan tuen eri muotoja sekä painopisteen vaihtoa ilman jokereita."
+  },
+  {
     "id": "ssg-5v3-plus-jokers",
     "title": "Pienpeli 5v3 + reunajokerit (tilanteenvaihdot)",
     "themeId": "transitions",
