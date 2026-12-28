@@ -49,20 +49,20 @@
   },
   {
     "id": "rondo-4v4-plus-4",
-    "title": "Rondo 4v4 + 4 jokeria (taskut ja kolmas pelaaja)",
+    "title": "Hallintapeli 4v4 + 4 neljänneksillä (pelattavaksi liikkuminen)",
     "themeId": "pocket-play",
     "secondaryThemes": [
       "superiority-concepts",
-      "transitions"
+      "progression"
     ],
-    "category": "rondo",
+    "category": "positional",
     "status": "active",
     "minPlayers": 10,
     "idealPlayers": 12,
-    "maxPlayers": 14,
-    "dimensionsLabel": "20 × 16 m",
+    "maxPlayers": 16,
+    "dimensionsLabel": "24 × 24 m (neljä 12 × 12 m neljännestä)",
     "animated": false,
-    "objective": "Harjoitella määrällisen ja positionaalisen edun hyödyntämistä, jatkuvaa skannausta sekä kolmannen pelaajan käyttöä ahtaassa taskussa."
+    "objective": "Harjoitella pelattavaksi liikkumista (3. hyökkääjän rooli) tyhjiin neljänneksiin, pallollisen pelaajan tuen eri muotoja sekä jatkuvaa skannausta ja kolmannen pelaajan käyttöä."
   },
   {
     "id": "ssg-5v3-plus-jokers",

@@ -210,12 +210,13 @@ describe("DrillSchema privacy, bounds, and cap guards", () => {
   });
 
   it("rejects out-of-bounds cones, zones, and rotated mini-goal corners", () => {
+    const boxWidth = baseValidDrill.diagram.cameraBox!.width;
     const outCone: Drill = {
       ...baseValidDrill,
       diagram: {
         ...baseValidDrill.diagram,
         equipment: {
-          cones: [{ x: 35, y: 10, color: "red" }], // cameraBox width is 28
+          cones: [{ x: boxWidth + 5, y: 10, color: "red" }],
         },
       },
     };
@@ -226,7 +227,7 @@ describe("DrillSchema privacy, bounds, and cap guards", () => {
       diagram: {
         ...baseValidDrill.diagram,
         equipment: {
-          zones: [{ x: 20, y: 4, width: 12, height: 10 }], // x+width=32 > 28
+          zones: [{ x: boxWidth - 4, y: 4, width: 12, height: 10 }],
         },
       },
     };
