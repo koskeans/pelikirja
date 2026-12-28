@@ -182,3 +182,27 @@ Concept-keyed multilingual football dictionary for Pelikirja.
 | `mantra-shots-on-target` | "Shots on target can go in. Shots off target cannot." | "Maalia kohti menevät voi mennä sisään. Ohi menevät ei." | Finishing mindset cue for youth players |
 | `mantra-two-nearest` | "2 nearest immediately" | "2 lähintä heti" | Immediate counter-pressing cue upon losing possession |
 | `mantra-cbs-stay-central` | "Center-backs stay central as long as possible" | "Topparit pysyvät keskellä niin pitkään kuin mahdollista" | Box and 1v1 defensive discipline for center-backs |
+
+---
+
+## 9. Training & Drill Terms
+
+| Key | `en` | `fi` | Context |
+| :--- | :--- | :--- | :--- |
+| `warmup` | warmup | alkulämmittely | Opening activation and ball-familiarization phase of a training session |
+| `passing` | passing | syöttäminen | Technical and tactical passing theme or practice focus |
+| `cone` | cone | tötsä | Pitch marker used to define grid boundaries, gates, or passing stations |
+| `joker` | joker, neutral player | jokeri, neutraali pelaaja | Neutral player who plays with the team in possession to create numerical superiority |
+| `mini-goal` | mini-goal | pienmaali | Small target goal used in small-sided games and transition drills |
+| `passing-circuit` | passing circuit | syöttökierto | Structured multi-step passing and movement sequence around stations |
+| `rondo` | rondo | rondo, pallonhallintaneliö | Small-area possession exercise with numerical superiority against pressing defenders |
+| `small-sided-game` | small-sided game, SSG | pienpeli | Game-realistic reduced-pitch match format with goals or target zones |
+| `positional-game` | positional game | pelipaikkakohtainen hallintapeli | Possession game structured by pitch zones and team positional roles |
+| `learning-objective` | learning objective | oppimistavoite | Specific tactical or technical behavior players should learn in a drill |
+| `coaching-key-points` | coaching key points | valmentajan avainasiat | Concise pitch-side cues the coach observes and reinforces during a drill |
+| `drill-flow` | drill flow | harjoitteen kulku | Step-by-step execution sequence of how a drill runs on the pitch |
+| `variation` | variation | variaatio | Alternative rule, constraint, or setup adaptation of an existing canonical drill |
+| `drill-progression` | drill progression | progressio | Step-up in difficulty, pressure, or game realism inside a drill (distinct from tactical `progression` = *eteneminen*) |
+| `absence-adaptation` | absence adaptation | poissaolosovitus | Pre-planned player-count adjustment when players are sick, injured, or absent |
+| `period-plan` | period plan | jaksosuunnitelma | Multi-week training block plan drilling into a season theme with weekly steps |
+| `session-plan` | session plan | harjoitussuunnitelma | Single training session plan with timing, drills, splits, and key coaching cues |

@@ -1,14 +1,15 @@
 ---
 name: create-tactic
 description: >-
-  Guided conversational workflow for authoring new football tactic scenarios in
-  Pelikirja. Use when the user asks to create, design, or add a new tactic,
-  scenario, drill, or play to the playbook.
+  Guided conversational workflow for authoring new player-facing football match
+  tactics in Pelikirja (src/data/tactics/). Use when the user asks to create,
+  design, or add a new match tactic, tactical scenario, or play to the player
+  playbook.
 ---
 
 # Create Pelikirja Tactic (Guided Workflow)
 
-Guide the coach step by step through designing and implementing a validated Pelikirja tactic. Keep questions short and conversational — ask **one compact step at a time** (2–3 related questions max per turn) instead of dumping a long form. Always reply in the user's language (usually Finnish).
+Guide the coach step by step through designing and implementing a validated player-facing match tactic under `src/data/tactics/`. Keep questions short and conversational — ask **one compact step at a time** (2–3 related questions max per turn) instead of dumping a long form. Always reply in the user's language (usually Finnish).
 
 Before designing or reviewing any tactic, read `../game-principles/SKILL.md` and verify the scenario against the team's game principles checklist (superiority concepts, third man & pocket play, progression, scoring, defending, and transitions).
 
@@ -58,7 +59,7 @@ Present a brief, scannable summary of the tactic (ID, title, theme, `pitchMode`/
 ## Step 5: Implement, Validate & Review
 
 Once confirmed:
-1. Create `src/data/tactics/<kebab-case-id>.ts` using `createFormation` from `../formations` (or custom `PlayerEntity[]` for small-sided drills) and `import type { Tactic } from "../../schema/tactic"`.
+1. Create `src/data/tactics/<kebab-case-id>.ts` using `createFormation` from `../formations` (or custom `PlayerEntity[]` for small-sided tactical scenarios) and `import type { Tactic } from "../../schema/tactic"`.
 2. Register the new tactic in `src/data/tactics/index.ts`.
 3. Add its `id` to the chosen theme (or create the new theme) in `src/data/themes.ts`.
 4. Run validation:
