@@ -57,20 +57,27 @@ describe("drill library validation & catalog parity", () => {
 });
 
 describe("filterDrillCatalog", () => {
+  const pilotFixtureIds = new Set([
+    "cone-activation-pairs",
+    "rondo-4v4-plus-4",
+    "ssg-5v3-plus-jokers",
+    "passing-circuit-diamond-double",
+  ]);
+  const pilotDrills = DRILLS.filter((d) => pilotFixtureIds.has(d.id));
   const archivedFixture: Drill = {
     ...baseValidDrill,
     id: "archived-rondo-fixture",
     title: "Arkistoitu harjoite (äö-testi)",
     status: "archived",
   };
-  const pool: readonly Drill[] = [...DRILLS, archivedFixture];
+  const pool: readonly Drill[] = [...pilotDrills, archivedFixture];
 
   it("excludes archived drills by default and includes them only when includeArchived is true", () => {
     const activeOnly = filterDrillCatalog(pool, {});
     expect(activeOnly.some((d) => d.id === "archived-rondo-fixture")).toBe(
       false
     );
-    expect(activeOnly).toHaveLength(DRILLS.length);
+    expect(activeOnly).toHaveLength(pilotDrills.length);
 
     const withArchived = filterDrillCatalog(pool, { includeArchived: true });
     expect(withArchived.some((d) => d.id === "archived-rondo-fixture")).toBe(
@@ -101,16 +108,16 @@ describe("filterDrillCatalog", () => {
 
   it("filters by playerCount and ignores undefined, NaN, or <= 0", () => {
     expect(filterDrillCatalog(pool, { playerCount: undefined })).toHaveLength(
-      DRILLS.length
+      pilotDrills.length
     );
     expect(filterDrillCatalog(pool, { playerCount: Number.NaN })).toHaveLength(
-      DRILLS.length
+      pilotDrills.length
     );
     expect(filterDrillCatalog(pool, { playerCount: 0 })).toHaveLength(
-      DRILLS.length
+      pilotDrills.length
     );
     expect(filterDrillCatalog(pool, { playerCount: -4 })).toHaveLength(
-      DRILLS.length
+      pilotDrills.length
     );
 
     const for18 = filterDrillCatalog(pool, { playerCount: 18 });

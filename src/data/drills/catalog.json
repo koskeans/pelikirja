@@ -1,5 +1,22 @@
 [
   {
+    "id": "build-up-3-zone-5v5-plus-midfield",
+    "title": "Pelin avaaminen 3 vyöhykkeellä (2MV + 5v5 + 2v2+J)",
+    "themeId": "build-up",
+    "secondaryThemes": [
+      "progression",
+      "transitions"
+    ],
+    "category": "positional",
+    "status": "active",
+    "minPlayers": 11,
+    "idealPlayers": 17,
+    "maxPlayers": 18,
+    "dimensionsLabel": "48 × 30 m (3 × 16 m vyöhyke)",
+    "animated": false,
+    "objective": "Harjoitella pelin avaamista maalivahdilta korkean prässin ohi keskivyöhykkeen ylivoimaan (2v2+J), linjan murtamista ja kovatehoista etenemistä maalintekoon."
+  },
+  {
     "id": "cone-activation-pairs",
     "title": "Tötsäaktivointi pareittain",
     "themeId": "warmup",
