@@ -74,6 +74,143 @@ export function isPointInBox(point: Point, box: CameraBox): boolean {
   );
 }
 
+export function isBoxInBox(inner: CameraBox, outer: CameraBox): boolean {
+  return (
+    inner.x >= outer.x &&
+    inner.y >= outer.y &&
+    inner.x + inner.width <= outer.x + outer.width &&
+    inner.y + inner.height <= outer.y + outer.height
+  );
+}
+
+/**
+ * Computes the 4 metric corners of a mini-goal in order:
+ * [frontLeft, frontRight, backRight, backLeft]
+ * from goal-mouth midpoint (x, y), default width = 2.5 m, fixed net depth = 1.0 m,
+ * and clockwise rotation (0° faces -y with net extending toward +y).
+ */
+export function miniGoalCorners(goal: {
+  x: number;
+  y: number;
+  rotation: number;
+  width?: number;
+}): [Point, Point, Point, Point] {
+  const halfW = (goal.width ?? 2.5) / 2;
+  const depth = 1.0;
+  const rad = (goal.rotation * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+
+  const rotate = (lx: number, ly: number): Point => ({
+    x: goal.x + lx * cos - ly * sin,
+    y: goal.y + lx * sin + ly * cos,
+  });
+
+  return [
+    rotate(-halfW, 0),
+    rotate(halfW, 0),
+    rotate(halfW, depth),
+    rotate(-halfW, depth),
+  ];
+}
+
+/**
+ * Scales visual primitives proportionally for compact drill grids:
+ * returns 1.0 when min(width, height) >= 36 m and scales linearly down to 0.55 at 10 m.
+ */
+export function computeVisualScale(viewBox: CameraBox): number {
+  const minDim = Math.min(viewBox.width, viewBox.height);
+  return clamp(0.55 + ((minDim - 10) / 26) * 0.45, 0.55, 1.0);
+}
+
+function fmtCoord(n: number): string {
+  const rounded = Math.round(n * 1000) / 1000;
+  return String(rounded === 0 ? 0 : rounded);
+}
+
+/**
+ * Generates a deterministic SVG wavy path along a straight segment or quadratic Bezier
+ * curve (off-curve control point `via`) ending with a straight terminal tail.
+ */
+export function wavyArrowPath(
+  from: Point,
+  to: Point,
+  via?: Point,
+  amplitude = 0.45,
+  wavelength = 2.0,
+  tailLength = 1.0
+): string {
+  if (from.x === to.x && from.y === to.y) {
+    return "";
+  }
+
+  const hasValidVia =
+    via !== undefined &&
+    !(via.x === from.x && via.y === from.y) &&
+    !(via.x === to.x && via.y === to.y);
+
+  const samples = hasValidVia ? 48 : 1;
+  const pts: Point[] = [];
+  const cumLen: number[] = [0];
+
+  for (let i = 0; i <= samples; i++) {
+    const t = i / samples;
+    const p = hasValidVia
+      ? quadraticBezier(from, via, to, t)
+      : lerpPoint(from, to, t);
+    pts.push(p);
+    if (i > 0) {
+      const prev = pts[i - 1];
+      cumLen.push(cumLen[i - 1] + Math.hypot(p.x - prev.x, p.y - prev.y));
+    }
+  }
+
+  const totalLen = cumLen[samples];
+  if (totalLen < 2.5 * (wavelength / 2) || totalLen <= tailLength) {
+    return `M ${fmtCoord(from.x)} ${fmtCoord(from.y)} L ${fmtCoord(to.x)} ${fmtCoord(to.y)}`;
+  }
+
+  const sampleAtDist = (dist: number): { point: Point; nx: number; ny: number } => {
+    let idx = 0;
+    while (idx < samples - 1 && cumLen[idx + 1] < dist) {
+      idx++;
+    }
+    const segLen = cumLen[idx + 1] - cumLen[idx];
+    const segT = (dist - cumLen[idx]) / segLen;
+    const a = pts[idx];
+    const b = pts[idx + 1];
+    const tx = (b.x - a.x) / segLen;
+    const ty = (b.y - a.y) / segLen;
+    return {
+      point: lerpPoint(a, b, segT),
+      nx: -ty,
+      ny: tx,
+    };
+  };
+
+  const waveEnd = totalLen - tailLength;
+  const halfWaves = Math.max(1, Math.round(waveEnd / (wavelength / 2)));
+  const step = waveEnd / halfWaves;
+
+  const parts: string[] = [`M ${fmtCoord(from.x)} ${fmtCoord(from.y)}`];
+
+  for (let i = 0; i < halfWaves; i++) {
+    const sMid = (i + 0.5) * step;
+    const sEnd = (i + 1) * step;
+    const mid = sampleAtDist(sMid);
+    const end = sampleAtDist(sEnd);
+    const sign = i % 2 === 0 ? 1 : -1;
+    const cpx = mid.point.x + mid.nx * sign * amplitude * 2;
+    const cpy = mid.point.y + mid.ny * sign * amplitude * 2;
+    parts.push(
+      `Q ${fmtCoord(cpx)} ${fmtCoord(cpy)} ${fmtCoord(end.point.x)} ${fmtCoord(end.point.y)}`
+    );
+  }
+
+  parts.push(`L ${fmtCoord(to.x)} ${fmtCoord(to.y)}`);
+  return parts.join(" ");
+}
+
 /**
  * Bearing angle in degrees [0, 360) from `from` toward `to`,
  * where 0 = up (-y), 90 = right (+x), 180 = down (+y), 270 = left (-x).

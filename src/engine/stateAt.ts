@@ -1,10 +1,12 @@
 import type {
-  AnnotationSpec,
   BallSpec,
+  DiagramAnnotationSpec,
+  DiagramSequence,
+  DiagramTeam,
   FacingSpec,
   Point,
-  Tactic,
-} from "../schema/tactic";
+} from "../schema/diagram";
+import type { Tactic } from "../schema/tactic";
 import {
   angleBetween,
   clamp,
@@ -16,16 +18,20 @@ import {
 
 const DEFAULT_BALL_OFFSET: Point = { x: 0, y: -1.2 };
 
-export interface ResolvedPlayer {
+export interface DiagramResolvedPlayer {
   x: number;
   y: number;
-  team: "home" | "away";
+  team: DiagramTeam;
   label: string;
   focus: boolean;
   facing: number;
 }
 
-export type ResolvedAnnotation =
+export interface ResolvedPlayer extends DiagramResolvedPlayer {
+  team: "home" | "away";
+}
+
+export type DiagramResolvedAnnotation =
   | {
       type: "marking" | "gap";
       from: Point;
@@ -37,14 +43,34 @@ export type ResolvedAnnotation =
       from: Point;
       to: Point;
       via?: Point;
+    }
+  | {
+      type: "passArrow" | "dribbleArrow";
+      from: Point;
+      to: Point;
+      via?: Point;
+      toIsPlayer: boolean;
     };
 
-export interface FrameState {
+export type ResolvedAnnotation = DiagramResolvedAnnotation;
+
+export interface DiagramFrameState {
   phaseIndex: number;
   progress: number;
+  players: Record<string, DiagramResolvedPlayer>;
+  balls: Point[];
+  annotations: DiagramResolvedAnnotation[];
+}
+
+export interface FrameState extends DiagramFrameState {
   players: Record<string, ResolvedPlayer>;
   ball: Point;
-  annotations: ResolvedAnnotation[];
+}
+
+function teamFallbackAngle(team: DiagramTeam): number {
+  if (team === "home") return 0;
+  if (team === "away") return 180;
+  return 90;
 }
 
 function resolveBall(
@@ -76,14 +102,16 @@ function resolveFacingSpec(
   spec: FacingSpec | undefined,
   from: Point,
   positions: Record<string, Point>,
-  ball: Point,
+  ball: Point | undefined,
   fallback: number
 ): number {
   if (spec === undefined) {
-    const dx = ball.x - from.x;
-    const dy = ball.y - from.y;
-    if (dx * dx + dy * dy > 0.25) {
-      return angleBetween(from, ball);
+    if (ball) {
+      const dx = ball.x - from.x;
+      const dy = ball.y - from.y;
+      if (dx * dx + dy * dy > 0.25) {
+        return angleBetween(from, ball);
+      }
     }
     return fallback;
   }
@@ -91,7 +119,7 @@ function resolveFacingSpec(
     return ((spec % 360) + 360) % 360;
   }
   if (spec === "ball") {
-    return angleBetween(from, ball);
+    return ball ? angleBetween(from, ball) : fallback;
   }
   if ("playerId" in spec) {
     return angleBetween(from, positions[spec.playerId]);
@@ -100,15 +128,16 @@ function resolveFacingSpec(
 }
 
 function resolveAnnotations(
-  annotations: readonly AnnotationSpec[] | undefined,
+  annotations: readonly DiagramAnnotationSpec[] | undefined,
   startPositions: Record<string, Point>,
-  livePlayers: Record<string, ResolvedPlayer>
-): ResolvedAnnotation[] {
+  endPositions: Record<string, Point>,
+  livePlayers: Record<string, DiagramResolvedPlayer>
+): DiagramResolvedAnnotation[] {
   if (!annotations || annotations.length === 0) {
     return [];
   }
 
-  return annotations.map((ann): ResolvedAnnotation => {
+  return annotations.map((ann): DiagramResolvedAnnotation => {
     if (ann.type === "marking") {
       const from = livePlayers[ann.fromPlayerId];
       const to = livePlayers[ann.toPlayerId];
@@ -130,39 +159,54 @@ function resolveAnnotations(
       };
     }
 
+    if (ann.type === "runArrow") {
+      const from =
+        "playerId" in ann.from ? startPositions[ann.from.playerId] : ann.from;
+      return {
+        type: "runArrow",
+        from: { x: from.x, y: from.y },
+        to: { x: ann.to.x, y: ann.to.y },
+        via: ann.via ? { x: ann.via.x, y: ann.via.y } : undefined,
+      };
+    }
+
     const from =
       "playerId" in ann.from ? startPositions[ann.from.playerId] : ann.from;
+    const toIsPlayer = "playerId" in ann.to;
+    const to = "playerId" in ann.to ? endPositions[ann.to.playerId] : ann.to;
     return {
-      type: "runArrow",
+      type: ann.type,
       from: { x: from.x, y: from.y },
-      to: { x: ann.to.x, y: ann.to.y },
+      to: { x: to.x, y: to.y },
       via: ann.via ? { x: ann.via.x, y: ann.via.y } : undefined,
+      toIsPlayer,
     };
   });
 }
 
-export function stateAt(
-  tactic: Tactic,
+export function diagramStateAt(
+  sequence: DiagramSequence,
   phaseIndex: number,
-  progress: number
-): FrameState {
+  progress: number,
+  defaultFocus = true
+): DiagramFrameState {
   const clampedPhaseIndex = clamp(
     Math.floor(phaseIndex),
     0,
-    tactic.phases.length - 1
+    sequence.phases.length - 1
   );
   const clampedProgress = clamp(progress, 0, 1);
   const eased = easeInOutQuad(clampedProgress);
 
   const startPositions: Record<string, Point> = {};
   const startFacings: Record<string, FacingSpec | undefined> = {};
-  for (const player of tactic.players) {
+  for (const player of sequence.players) {
     startPositions[player.id] = { x: player.start.x, y: player.start.y };
     startFacings[player.id] = player.facing;
   }
 
   for (let i = 0; i < clampedPhaseIndex; i++) {
-    const prevPhase = tactic.phases[i];
+    const prevPhase = sequence.phases[i];
     for (const [playerId, move] of Object.entries(prevPhase.moves)) {
       startPositions[playerId] = { x: move.to.x, y: move.to.y };
       if (move.facing !== undefined) {
@@ -176,11 +220,11 @@ export function stateAt(
     }
   }
 
-  const activePhase = tactic.phases[clampedPhaseIndex];
+  const activePhase = sequence.phases[clampedPhaseIndex];
   const endPositions: Record<string, Point> = {};
   const livePositions: Record<string, Point> = {};
 
-  for (const player of tactic.players) {
+  for (const player of sequence.players) {
     const start = startPositions[player.id];
     const move = activePhase.moves[player.id];
     const end = move ? move.to : start;
@@ -193,35 +237,28 @@ export function stateAt(
       : start;
   }
 
-  const startBall = resolveBall(
-    activePhase.ball,
-    startPositions,
-    endPositions,
-    startPositions,
-    0
+  const phaseBalls = activePhase.balls ?? [];
+  const startBalls = phaseBalls.map((b) =>
+    resolveBall(b, startPositions, endPositions, startPositions, 0)
   );
-  const endBall = resolveBall(
-    activePhase.ball,
-    startPositions,
-    endPositions,
-    endPositions,
-    1
+  const endBalls = phaseBalls.map((b) =>
+    resolveBall(b, startPositions, endPositions, endPositions, 1)
   );
-  const ball = resolveBall(
-    activePhase.ball,
-    startPositions,
-    endPositions,
-    livePositions,
-    eased
+  const balls = phaseBalls.map((b) =>
+    resolveBall(b, startPositions, endPositions, livePositions, eased)
   );
 
-  const players: Record<string, ResolvedPlayer> = {};
-  for (const player of tactic.players) {
+  const startBall = startBalls[0];
+  const endBall = endBalls[0];
+
+  const players: Record<string, DiagramResolvedPlayer> = {};
+  for (const player of sequence.players) {
     const start = startPositions[player.id];
     const end = endPositions[player.id];
     const current = livePositions[player.id];
     const move = activePhase.moves[player.id];
-    const fallbackAngle = player.team === "home" ? 0 : 180;
+    const fallbackAngle = teamFallbackAngle(player.team);
+    const moved = Boolean(move && (start.x !== end.x || start.y !== end.y));
 
     const startDeg = resolveFacingSpec(
       startFacings[player.id],
@@ -233,6 +270,7 @@ export function stateAt(
 
     const explicitTargetFacing =
       activePhase.facings?.[player.id] ?? move?.facing;
+    const endFallback = moved ? angleBetween(start, end) : fallbackAngle;
 
     let endDeg: number;
     if (explicitTargetFacing !== undefined) {
@@ -241,9 +279,9 @@ export function stateAt(
         end,
         endPositions,
         endBall,
-        fallbackAngle
+        endFallback
       );
-    } else if (move && (start.x !== end.x || start.y !== end.y)) {
+    } else if (moved) {
       endDeg = angleBetween(start, end);
     } else {
       endDeg = resolveFacingSpec(
@@ -260,7 +298,7 @@ export function stateAt(
       y: current.y,
       team: player.team,
       label: player.label,
-      focus: Boolean(player.focus),
+      focus: player.focus ?? defaultFocus,
       facing: lerpAngle(startDeg, endDeg, eased),
     };
   }
@@ -268,6 +306,7 @@ export function stateAt(
   const annotations = resolveAnnotations(
     activePhase.annotations,
     startPositions,
+    endPositions,
     players
   );
 
@@ -275,7 +314,32 @@ export function stateAt(
     phaseIndex: clampedPhaseIndex,
     progress: clampedProgress,
     players,
-    ball,
+    balls,
     annotations,
+  };
+}
+
+export function stateAt(
+  tactic: Tactic,
+  phaseIndex: number,
+  progress: number
+): FrameState {
+  const frame = diagramStateAt(
+    {
+      players: tactic.players,
+      phases: tactic.phases.map((phase) => ({
+        ...phase,
+        balls: [phase.ball],
+      })),
+    },
+    phaseIndex,
+    progress,
+    false
+  );
+
+  return {
+    ...frame,
+    players: frame.players as Record<string, ResolvedPlayer>,
+    ball: frame.balls[0],
   };
 }

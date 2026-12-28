@@ -86,7 +86,7 @@ export function TacticPlayerView(props: TacticPlayerViewProps) {
       </header>
 
       <PitchCanvas
-        tactic={props.tactic}
+        scene={props.tactic}
         frame={frame}
         showGrid={showGrid}
       />

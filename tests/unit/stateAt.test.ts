@@ -1,16 +1,21 @@
 import { describe, expect, it } from "vitest";
+import type { DiagramSequence } from "../../src/schema/diagram";
 import type { Tactic } from "../../src/schema/tactic";
 import {
   angleBetween,
   clamp,
+  computeVisualScale,
   easeInOutQuad,
   getPitchViewBox,
+  isBoxInBox,
   isPointInBox,
   lerpAngle,
   lerpPoint,
+  miniGoalCorners,
   quadraticBezier,
+  wavyArrowPath,
 } from "../../src/engine/geometry";
-import { stateAt } from "../../src/engine/stateAt";
+import { diagramStateAt, stateAt } from "../../src/engine/stateAt";
 
 const sampleTactic: Tactic = {
   id: "test-tactic",
@@ -111,10 +116,114 @@ describe("geometry utilities", () => {
     ).toEqual({ x: 10, y: 10, width: 30, height: 30 });
   });
 
-  it("checks point inclusion inside cameraBox", () => {
+  it("checks point and box inclusion inside cameraBox", () => {
     const box = { x: 0, y: 0, width: 68, height: 56 };
     expect(isPointInBox({ x: 0, y: 56 }, box)).toBe(true);
     expect(isPointInBox({ x: 34, y: 57 }, box)).toBe(false);
+
+    expect(isBoxInBox({ x: 10, y: 10, width: 20, height: 20 }, box)).toBe(true);
+    expect(isBoxInBox({ x: 0, y: 0, width: 68, height: 56 }, box)).toBe(true);
+    expect(isBoxInBox({ x: -1, y: 10, width: 20, height: 20 }, box)).toBe(false);
+    expect(isBoxInBox({ x: 50, y: 10, width: 20, height: 20 }, box)).toBe(false);
+    expect(isBoxInBox({ x: 10, y: 40, width: 20, height: 20 }, box)).toBe(false);
+  });
+
+  it("computes rotated mini-goal corners across cardinal orientations", () => {
+    // 0° faces -y, net extends toward +y, default width = 2.5 m
+    const g0 = miniGoalCorners({ x: 20, y: 10, rotation: 0 });
+    expect(g0[0].x).toBeCloseTo(18.75);
+    expect(g0[0].y).toBeCloseTo(10);
+    expect(g0[1].x).toBeCloseTo(21.25);
+    expect(g0[1].y).toBeCloseTo(10);
+    expect(g0[2].x).toBeCloseTo(21.25);
+    expect(g0[2].y).toBeCloseTo(11);
+    expect(g0[3].x).toBeCloseTo(18.75);
+    expect(g0[3].y).toBeCloseTo(11);
+
+    // 90° faces +x, net extends toward -x, custom width = 4 m
+    const g90 = miniGoalCorners({ x: 20, y: 10, rotation: 90, width: 4 });
+    expect(g90[0].x).toBeCloseTo(20);
+    expect(g90[0].y).toBeCloseTo(8);
+    expect(g90[1].x).toBeCloseTo(20);
+    expect(g90[1].y).toBeCloseTo(12);
+    expect(g90[2].x).toBeCloseTo(19);
+    expect(g90[2].y).toBeCloseTo(12);
+    expect(g90[3].x).toBeCloseTo(19);
+    expect(g90[3].y).toBeCloseTo(8);
+
+    // 180° faces +y, net extends toward -y
+    const g180 = miniGoalCorners({ x: 20, y: 10, rotation: 180, width: 2 });
+    expect(g180[0].x).toBeCloseTo(21);
+    expect(g180[0].y).toBeCloseTo(10);
+    expect(g180[2].x).toBeCloseTo(19);
+    expect(g180[2].y).toBeCloseTo(9);
+
+    // 270° faces -x, net extends toward +x
+    const g270 = miniGoalCorners({ x: 20, y: 10, rotation: 270, width: 2 });
+    expect(g270[0].x).toBeCloseTo(20);
+    expect(g270[0].y).toBeCloseTo(11);
+    expect(g270[2].x).toBeCloseTo(21);
+    expect(g270[2].y).toBeCloseTo(9);
+  });
+
+  it("computes visual scale linearly between 10 m and 36 m", () => {
+    expect(computeVisualScale({ x: 0, y: 0, width: 68, height: 105 })).toBe(1);
+    expect(computeVisualScale({ x: 0, y: 0, width: 68, height: 56 })).toBe(1);
+    expect(computeVisualScale({ x: 0, y: 0, width: 36, height: 40 })).toBe(1);
+    expect(computeVisualScale({ x: 0, y: 0, width: 20, height: 15 })).toBeCloseTo(
+      0.55 + ((15 - 10) / 26) * 0.45
+    );
+    expect(computeVisualScale({ x: 0, y: 0, width: 10, height: 10 })).toBeCloseTo(
+      0.55
+    );
+    expect(computeVisualScale({ x: 0, y: 0, width: 6, height: 8 })).toBeCloseTo(
+      0.55
+    );
+  });
+
+  it("generates deterministic wavy arrow paths and handles degenerate inputs", () => {
+    // Zero-length guard
+    expect(wavyArrowPath({ x: 10, y: 10 }, { x: 10, y: 10 })).toBe("");
+
+    // Short-distance fallback (< 2.5 * wavelength/2 = 2.5 m by default)
+    expect(wavyArrowPath({ x: 10, y: 10 }, { x: 12, y: 10 })).toBe(
+      "M 10 10 L 12 10"
+    );
+
+    // Tail >= total length fallback
+    expect(
+      wavyArrowPath({ x: 10, y: 10 }, { x: 14, y: 10 }, undefined, 0.45, 2.0, 5.0)
+    ).toBe("M 10 10 L 14 10");
+
+    // Straight wavy path with terminal tail
+    const straight = wavyArrowPath({ x: 10, y: 10 }, { x: 20, y: 10 });
+    expect(straight.startsWith("M 10 10 Q ")).toBe(true);
+    expect(straight.endsWith(" L 20 10")).toBe(true);
+    expect(straight).not.toContain("NaN");
+
+    // Curved wavy path via off-curve Bezier control point
+    const curved = wavyArrowPath(
+      { x: 10, y: 20 },
+      { x: 24, y: 20 },
+      { x: 17, y: 10 }
+    );
+    expect(curved.startsWith("M 10 20 Q ")).toBe(true);
+    expect(curved.endsWith(" L 24 20")).toBe(true);
+    expect(curved).not.toBe(
+      wavyArrowPath({ x: 10, y: 20 }, { x: 24, y: 20 })
+    );
+
+    // Degenerate via === from or via === to falls back to straight segment
+    expect(
+      wavyArrowPath({ x: 10, y: 10 }, { x: 20, y: 10 }, { x: 10, y: 10 })
+    ).toBe(straight);
+    expect(
+      wavyArrowPath({ x: 10, y: 10 }, { x: 20, y: 10 }, { x: 20, y: 10 })
+    ).toBe(straight);
+
+    // Zero coordinate avoids -0 formatting
+    const fromZero = wavyArrowPath({ x: 0, y: 0 }, { x: 0, y: 10 });
+    expect(fromZero).not.toMatch(/(?:^|\s)-0(?:\s|$)/);
   });
 
   it("computes bearing angles and shortest-arc angular interpolation", () => {
@@ -141,7 +250,9 @@ describe("stateAt animation engine", () => {
       focus: true,
       facing: 0,
     });
+    expect(frame.players["away-4"].focus).toBe(false);
     expect(frame.ball).toEqual({ x: 20, y: 38.8 });
+    expect(frame.balls).toEqual([{ x: 20, y: 38.8 }]);
     expect(frame.annotations).toEqual([]);
   });
 
@@ -266,5 +377,106 @@ describe("stateAt animation engine", () => {
 
     const p1 = stateAt(facingTactic, 1, 1);
     expect(p1.players["home-9"].facing).toBeCloseTo(90);
+  });
+});
+
+describe("diagramStateAt generalized engine", () => {
+  it("handles 0-ball phases safely for undefined and 'ball' facings on stationary and moving players", () => {
+    const zeroBallSeq: DiagramSequence = {
+      players: [
+        { id: "h1", team: "home", label: "A", start: { x: 10, y: 20 } },
+        { id: "a1", team: "away", label: "B", start: { x: 20, y: 20 }, facing: "ball" },
+        { id: "j1", team: "joker", label: "J", start: { x: 15, y: 15 }, focus: false },
+        { id: "h2", team: "home", label: "C", start: { x: 10, y: 10 } },
+      ],
+      phases: [
+        {
+          id: "p0",
+          moves: {
+            a1: { to: { x: 20, y: 10 }, facing: "ball" },
+            h2: { to: { x: 20, y: 10 } },
+          },
+        },
+      ],
+    };
+
+    const startFrame = diagramStateAt(zeroBallSeq, 0, 0);
+    expect(startFrame.balls).toEqual([]);
+    // defaultFocus = true unless focus: false is explicitly specified
+    expect(startFrame.players.h1.focus).toBe(true);
+    expect(startFrame.players.j1.focus).toBe(false);
+    // Team fallback angles: home=0, away=180, joker=90
+    expect(startFrame.players.h1.facing).toBe(0);
+    expect(startFrame.players.a1.facing).toBe(180);
+    expect(startFrame.players.j1.facing).toBe(90);
+
+    const endFrame = diagramStateAt(zeroBallSeq, 0, 1);
+    // Stationary players keep team fallback angle
+    expect(endFrame.players.h1.facing).toBe(0);
+    expect(endFrame.players.j1.facing).toBe(90);
+    // Moving players fall back to movement heading even with facing: "ball"
+    expect(endFrame.players.a1.facing).toBeCloseTo(0); // moved up (20,20 -> 20,10)
+    expect(endFrame.players.h2.facing).toBeCloseTo(90); // moved right (10,10 -> 20,10)
+  });
+
+  it("supports 2+ simultaneous balls and passArrow/dribbleArrow endpoint snapshots", () => {
+    const multiBallSeq: DiagramSequence = {
+      players: [
+        { id: "pA", team: "home", label: "A", start: { x: 10, y: 20 } },
+        { id: "pB", team: "home", label: "B", start: { x: 20, y: 20 } },
+        { id: "pC", team: "joker", label: "J", start: { x: 15, y: 10 } },
+      ],
+      phases: [
+        {
+          id: "p0",
+          moves: {
+            pA: { to: { x: 10, y: 12 } },
+            pB: { to: { x: 26, y: 20 } },
+          },
+          balls: [
+            { type: "inFlight", from: { playerId: "pA" }, to: { playerId: "pB" } },
+            { type: "attached", playerId: "pC", offset: { x: 0, y: 1 } },
+          ],
+          annotations: [
+            {
+              type: "passArrow",
+              from: { playerId: "pA" },
+              to: { playerId: "pB" },
+            },
+            {
+              type: "dribbleArrow",
+              from: { x: 15, y: 10 },
+              to: { x: 25, y: 10 },
+              via: { x: 20, y: 6 },
+            },
+          ],
+        },
+      ],
+    };
+
+    const mid = diagramStateAt(multiBallSeq, 0, 0.5);
+    expect(mid.balls).toHaveLength(2);
+    // Ball 0 flies from pA start (10,20) to pB end (26,20) -> mid (18,20)
+    expect(mid.balls[0].x).toBeCloseTo(18);
+    expect(mid.balls[0].y).toBeCloseTo(20);
+    // Ball 1 attached to pC (15,10) + (0,1) = (15,11)
+    expect(mid.balls[1]).toEqual({ x: 15, y: 11 });
+
+    // passArrow uses startPositions for from, endPositions for to, and sets toIsPlayer = true
+    expect(mid.annotations[0]).toEqual({
+      type: "passArrow",
+      from: { x: 10, y: 20 },
+      to: { x: 26, y: 20 },
+      via: undefined,
+      toIsPlayer: true,
+    });
+    // dribbleArrow with raw coordinates sets toIsPlayer = false and preserves via
+    expect(mid.annotations[1]).toEqual({
+      type: "dribbleArrow",
+      from: { x: 15, y: 10 },
+      to: { x: 25, y: 10 },
+      via: { x: 20, y: 6 },
+      toIsPlayer: false,
+    });
   });
 });
