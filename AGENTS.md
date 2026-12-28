@@ -38,12 +38,13 @@ Instructions for AI agents and developers working on the `pelikirja` repository.
    * `PitchCanvas.tsx` iterates over the static `props.tactic.players` array and reads positions reactively via `props.frame().players[player.id]`.
    * `vite.config.ts` uses `base: "/pelikirja/"` and `router.ts` uses hash routing (`#/`, `#/tactic/<id>`).
 
-7. **Team game principles (always apply to football thinking):**
+7. **Team game principles & football dictionary (always apply to football thinking and terminology):**
    * Whenever brainstorming, analyzing, designing, or editing any tactic, drill, or football concept, always read and apply `.agents/skills/game-principles/SKILL.md` (superiority concepts, third man & pocket play, progression, scoring, defending, and transitions).
+   * Whenever translating football terms or writing player-facing texts (Finnish, English, or future languages), always read and apply `.agents/skills/football-dictionary/SKILL.md`.
 
 ## Adding a New Tactic
 
-1. Review `.agents/skills/game-principles/SKILL.md` and verify the tactic against the team's game principles checklist.
+1. Review `.agents/skills/game-principles/SKILL.md` and verify the tactic against the team's game principles checklist, and use canonical coaching terminology from `.agents/skills/football-dictionary/SKILL.md`.
 2. Create `src/data/tactics/<id>.ts` using the `createFormation` helper (`src/data/formations.ts`) and `import type { Tactic } from "../../schema/tactic"`.
    * Use player IDs `home-1`..`home-11` and `away-1`..`away-11`.
    * Keep phase `title` ≤ 50 characters and `instruction` ≤ 160 characters (fixed-height `CalloutBand`).

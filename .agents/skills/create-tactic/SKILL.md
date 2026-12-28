@@ -12,6 +12,8 @@ Guide the coach step by step through designing and implementing a validated Peli
 
 Before designing or reviewing any tactic, read `../game-principles/SKILL.md` and verify the scenario against the team's game principles checklist (superiority concepts, third man & pocket play, progression, scoring, defending, and transitions).
 
+For all player-facing coaching terms and translations (Finnish, English, or other supported languages), read `../football-dictionary/SKILL.md` and use the canonical terms from `../football-dictionary/references/glossary.md`.
+
 Before writing tactic coordinates, read [pitch-coords.md](./references/pitch-coords.md) for the exact metric pitch reference and `viewBox` bounds.
 
 ## Hard Constraints (Always Enforce)
